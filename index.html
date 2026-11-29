@@ -1261,7 +1261,8 @@ let textures = {
 	//globals
 	//{
 	let version = "Beta"
-	let reach = 500 
+	let reach = 7 // zasięg przeszukiwania promienia; faktyczny limit: playerReach()
+	let lastReachState = false
 	let sky = [0.33, 0.54, 0.72] 
 	let superflat = false
 	let trees = true
@@ -2830,6 +2831,9 @@ let textures = {
 			}
 		}
 	}
+	const REACH_SURVIVAL = 4.5 // zasięg ręki w survivalu (bloki)
+	const REACH_CREATIVE = 6   // zasięg ręki w kreatywnym
+	function playerReach() { return survival ? REACH_SURVIVAL : REACH_CREATIVE }
 	function lookingAt() {
 		// Checks blocks in front of the player to see which one they're looking at
 		hitBox.pos = null
@@ -3720,6 +3724,7 @@ let textures = {
 		p.lastUpdate = win.performance.now()
 		contacts.clear()
 		lookingAt()
+		if (hitBox.pos && hitBox.closest > playerReach()) hitBox.pos = null // za daleko
 	}
 	let runGravity = function() {
 		if (p.flying || p.inWater) {
@@ -7411,14 +7416,18 @@ let textures = {
 
 		// Crosshair
 		if (!p.spectator) {
-			ctx.lineWidth = 1
-			ctx.strokeStyle = "white"
-			ctx.beginPath()
-			ctx.moveTo(x - 10, y)
-			ctx.lineTo(x + 10, y)
-			ctx.moveTo(x, y - 10)
-			ctx.lineTo(x, y + 10)
-			ctx.stroke()
+			const cross = () => {
+				ctx.beginPath()
+				ctx.moveTo(x - 12, y); ctx.lineTo(x - 4, y); ctx.moveTo(x + 4, y); ctx.lineTo(x + 12, y)
+				ctx.moveTo(x, y - 12); ctx.lineTo(x, y - 4); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 12)
+				ctx.stroke()
+			}
+			ctx.lineWidth = 4
+			ctx.strokeStyle = "rgba(0, 0, 0, 0.55)" // obrys
+			cross()
+			ctx.lineWidth = 2
+			ctx.strokeStyle = hitBox.pos ? "#9dff7a" : "white" // zielony = blok w zasięgu
+			cross()
 		}
 
 		//Hotbar
@@ -9508,6 +9517,7 @@ let textures = {
 			if (screen !== "play") return // gracz właśnie zginął
 
 			if (p.bowDraw) updateHUD = true
+			if (!!hitBox.pos !== lastReachState) { lastReachState = !!hitBox.pos; updateHUD = true } // celownik zmienia kolor
 			if (updateHUD) {
 				clear()
 				gl.clearColor(0, 0, 0, 0)
