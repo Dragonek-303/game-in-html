@@ -484,6 +484,10 @@ let textures = {
 		skeletonEgg: "0g0g5000000008cu4n30jhybcv1jpks8v1z141z30000000000000000000000000000000000000333333000000000332222330000000034422223000000032412222230000003222222223000000222212222200000322222212223000002222222222000000321222222300000032222221230000000322212230000000033222233000000000333333000000000000000000000",
 		arrowTex: "0g0g50u1ty4f0yi766712yhkov1bcqqkf1s2ey9r3333333333333333333333333333333333333333333333330112000211000011220010101021010202000001101100200101100100121110121000110202000121120121011001200201121100201211212000021120001002111100120200102220010022210110444444444444444444444444444444444444444444444444",
 		shears: "0g0g500000000rslc730xfl0jj15p1n9b1nm4k5b0000000000000000000000000000000000000000000000400033300000000420003030000000220000331000004200000000010004200000000000122200000000000022000000000000001244000000000001002240000000331000002200000030300000002200003330000000002000000000000000000000000000000000",
+		bow: "0g0g600000000p192pr12dymm71e50qv31fh2p6n1s2ey9r0000000000000000000000111111110000000122222223000000142000005000000144000005000000144000005000000122000005000000012000005000000001200005000000000120005000000000012005000000000001205000000000000125000000000000013000000000000000000000000000000000000000000000",
+		arrowItem: "0g0g800000000km2ccf0ulnh1b12zwm4f16ug2kf1f94rgf1jpkv0f1uuozr30000000000000131000000000000136300000000000136310000000000004310000000000004200000000000004200000000000004200000000000004200000000000004200000000000004200000000000004200000000000704200000000000554200000000000577570000000000057550000000000000500000000000000",
+		bucket: "0g0g600000000cta8730jhybr313tzmrj1ilgum71tqkzy70000000000000000000000000000000000222222222222000021111111111200002111111111120000253333333332000002544444432000000254444443200000025444444320000000254444320000000025444432000000002544443200000000025443200000000002544320000000000222222000000000000000000000",
+		waterBucket: "0g0g700000000hlnklb0jhybr30up1hj313tzmrj1ilgum71tqkzy70000000000000000000000000000000000222222222222000023333333333200002111111111120000264444444442000002655555542000000265555554200000026555555420000000265555420000000026555542000000002655554200000000026554200000000002655420000000000222222000000000000000000000",
 		rawMutton: "0g0g5000000018g5lof1igj6rj1qu5gjj1tqf8xr0000000000000000000000000000000000000000000000000000000000000000000002122200000000022333221200000002333331220000002123331222200000122221222210000022221222212000000221222244000000021222212440000000022212004440000000000000044400000000000004440000000000000044",
 		cookedMutton: "0g0g500000000sx3ev312xpekf1e2nv271tqf8xr0000000000000000000000000000000000000000000000000000000000000000000002122200000000022333221200000002333331220000002123331222200000122221222210000022221222212000000221222244000000021222212440000000022212004440000000000000044400000000000004440000000000000044",
 		rawChicken: "0g0g500000001lb5qm71sk1h4v1tqf8xr1xl8xkv0000000000000000000000000000000000000010000000000000444220000000000444442200000000224442122000000022122222200000002222212220000000012222220000000000221233000000000000200330000000000000003300000000000000033333000000000000333300000000000033000000000000003300",
@@ -666,6 +670,7 @@ let textures = {
 	  shadow: false,
     },
     { name: "waterBlock",
+	hidden: true,
 	transparent: true,
 	shadow: false,
 	noCollide: true,
@@ -766,7 +771,11 @@ let textures = {
 		{ name: "feather", special: true, item: true },
 		{ name: "string", special: true, item: true },
 		{ name: "bone", special: true, item: true },
-		{ name: "shears", special: true, item: true, toolType: "shears", tier: 2, dur: 120 }
+		{ name: "shears", special: true, item: true, toolType: "shears", tier: 2, dur: 120 },
+		{ name: "bow", special: true, item: true, toolType: "bow", tier: 0, dur: 385 },
+		{ name: "arrowItem", special: true, item: true },
+		{ name: "bucket", special: true, item: true },
+		{ name: "waterBucket", special: true, item: true }
 	)
 	const BLOCK_COUNT = blockData.length;
 
@@ -3414,8 +3423,8 @@ let textures = {
 	const TIER_SPEED = [2, 4, 6, 12, 8]       // mnożnik szybkości kopania właściwych bloków
 	const TIER_LEVEL = [0, 1, 2, 0, 3]        // jakie rudy/bloki wypadają (0 drewno, 1 kamień, 2 żelazo, 3 diament)
 	const TIER_DUR = [20, 44, 83, 11, 520] // wytrzymałość (liczba użyć): drewno, kamień, żelazo, złoto, diament
-	const TOOL_DAMAGE = { sword: [4, 5, 6, 4, 7], axe: [2, 2, 2, 2, 2], pickaxe: [2, 2, 2, 2, 2], shovel: [2, 2, 2, 2, 2], shears: [1, 1, 1, 1, 1] } // pięść = 1
-	const TOOL_ATTACK_SPEED = { sword: [1.6, 1.6, 1.6, 1.6, 1.6], axe: [0.8, 0.8, 0.9, 1, 1], pickaxe: [1.2, 1.2, 1.2, 1.2, 1.2], shovel: [1, 1, 1, 1, 1], shears: [1, 1, 1, 1, 1] }
+	const TOOL_DAMAGE = { sword: [4, 5, 6, 4, 7], axe: [2, 2, 2, 2, 2], pickaxe: [2, 2, 2, 2, 2], shovel: [2, 2, 2, 2, 2], shears: [1, 1, 1, 1, 1], bow: [1, 1, 1, 1, 1] } // pięść = 1
+	const TOOL_ATTACK_SPEED = { sword: [1.6, 1.6, 1.6, 1.6, 1.6], axe: [0.8, 0.8, 0.9, 1, 1], pickaxe: [1.2, 1.2, 1.2, 1.2, 1.2], shovel: [1, 1, 1, 1, 1], shears: [1, 1, 1, 1, 1], bow: [1, 1, 1, 1, 1] }
 	function isTool(id) { return !!(id && blockData[id] && blockData[id].toolType) }
 	function maxDur(id) { return blockData[id].dur || TIER_DUR[blockData[id].tier] }
 	function heldTool() { // przedmiot-narzędzie z wybranego slotu paska albo null
@@ -3450,7 +3459,7 @@ let textures = {
 		// jak w prawdziwej grze: spamowanie klikaniem osłabia uderzenie (pełna siła po naładowaniu)
 		const charge = !ATTACK_COOLDOWN || (tool && tool.toolType === "sword") ? 1 : Math.min(1, ((now - (p.swingAt || 0)) + 25) / (1000 / speed)) // miecz nie ma cooldownu
 		p.swingAt = now
-		if (tool) damageHeld(tool.toolType === "sword" ? 1 : 2)
+		if (tool && tool.toolType !== "bow") damageHeld(tool.toolType === "sword" ? 1 : 2)
 		return base * (0.2 + charge * charge * 0.8)
 	}
 		function syncInventory() { // jeden wspólny ekwipunek dla obu trybów: ilości są te same w kreatywnym i w survivalu
@@ -3471,9 +3480,11 @@ let textures = {
 			} else if (survival) { // nowy świat survival: pusty pasek
 				h.fill(0)
 				c.fill(0)
-			} else if (!h.some(Boolean)) { // kreatywny z pustym paskiem: domyślny pasek
+			} else { // nowy świat kreatywny: zawsze domyślny pasek (nie dziedziczymy ekwipunku poprzedniego świata)
+				h.fill(0); c.fill(0)
 				for (let i = 0; i < 9; i++) { h[i] = i + 1; c[i] = 1 }
 			}
+			if (!world.savedInv) inventory.hotbarSlot = 0
 			holding = h[inventory.hotbarSlot]
 			updateHUD = true
 		}
@@ -3541,7 +3552,7 @@ let textures = {
 		changeWorldBlock(0)
 		survMining = false
 		if (drop) for (let n = dropCount(state); n > 0; n--) giveItem(drop)
-		if (tool && info.hard > 0) damageHeld(tool.toolType === "sword" ? 2 : 1)
+		if (tool && tool.toolType !== "bow" && info.hard > 0) damageHeld(tool.toolType === "sword" ? 2 : 1)
 	}
 	function drawCounts() { // liczby sztuk na slotach paska (oba tryby)
 		const s = inventory.size
@@ -5142,13 +5153,17 @@ let textures = {
 			const a = A[i]
 			a.life -= dt
 			let dead = a.life <= 0
-			const n = Math.max(1, Math.ceil(ARROW_SPEED * dt / 0.35)), h = dt / n
+			const n = Math.max(1, Math.ceil(Math.hypot(a.vx, a.vy, a.vz) * dt / 0.35)), h = dt / n
 			for (let s = 0; s < n && !dead; s++) {
-				a.vy -= ARROW_G * h
+				a.vy -= (a.g || ARROW_G) * h
 				a.x += a.vx * h; a.y += a.vy * h; a.z += a.vz * h
 				const bx = Math.round(a.x), by = Math.round(a.y), bz = Math.round(a.z)
 				if (a.y < 0 || !loadedAt(bx, bz) || mobSolid(bx, by, bz)) { dead = true; break }
-				if (survival && !p.dead && !p.spectator && Math.abs(a.x - p.x) < 0.45 && Math.abs(a.z - p.z) < 0.45
+				if (a.pl) {
+					const hm = arrowMobHit(a)
+					if (hm) { arrowHurtMob(hm, a); dead = true; break }
+				}
+				if (!a.pl && survival && !p.dead && !p.spectator && Math.abs(a.x - p.x) < 0.45 && Math.abs(a.z - p.z) < 0.45
 					&& a.y > p.y - p.bottomH - 0.1 && a.y < p.y + p.topH + 0.1) {
 					hurtPlayer(ARROW_DAMAGE, "arrow")
 					dead = true
@@ -5822,6 +5837,138 @@ let textures = {
 		if (m.onGround) m.vy = 0.12
 		for (let n = 1 + (Math.random() * 3 | 0); n > 0; n--) giveItem(blockIds.whiteWool)
 		damageHeld(1)
+		return true
+	}
+	// ===== ŁUK, STRZAŁY I WIADRA =====
+	const BOW_FULL = 900 // ms napinania do pełnej siły strzału
+	const BOW_MIN = 200  // krótsze napięcie: strzała nie wylatuje
+	function holdingBow() {
+		const h = inventory.hotbar[inventory.hotbarSlot]
+		return h && blockData[h] && blockData[h].toolType === "bow" ? h : 0
+	}
+	function hasArrow() {
+		if (!survival) return true // w kreatywnym strzały są nieskończone
+		for (let i = 0; i < 9; i++) if (inventory.hotbar[i] === blockIds.arrowItem && inventory.counts[i] > 0) return true
+		for (let i = 0; i < 16; i++) if (inventory.main[i] === blockIds.arrowItem && inventory.mainCounts[i] > 0) return true
+		return false
+	}
+	function takeArrow() { // zabiera 1 strzałę (najpierw z paska, potem z plecaka)
+		if (!survival) return true
+		for (let i = 0; i < 9; i++) if (inventory.hotbar[i] === blockIds.arrowItem && inventory.counts[i] > 0) { consumeItem(i); return true }
+		for (let i = 0; i < 16; i++) {
+			if (inventory.main[i] === blockIds.arrowItem && inventory.mainCounts[i] > 0) {
+				if (--inventory.mainCounts[i] <= 0) { inventory.mainCounts[i] = 0; inventory.main[i] = 0 }
+				updateHUD = true
+				return true
+			}
+		}
+		return false
+	}
+	function startBow() { // PPM z łukiem: zaczyna napinanie; true = to był łuk (nie stawiamy)
+		if (!holdingBow() || p.dead || p.spectator) return false
+		if (!hasArrow()) return true // brak strzał: nic się nie dzieje
+		p.bowDraw = Date.now()
+		p.bowSlot = inventory.hotbarSlot
+		updateHUD = true
+		return true
+	}
+	function releaseBow() { // puszczenie PPM: wystrzał
+		if (!p.bowDraw) return
+		const t = Date.now() - p.bowDraw, slot = p.bowSlot
+		p.bowDraw = 0
+		updateHUD = true
+		if (screen !== "play" || p.dead || p.spectator || inventory.hotbarSlot !== slot || !holdingBow() || t < BOW_MIN) return
+		if (!takeArrow()) return
+		const charge = Math.min(1, t / BOW_FULL)
+		const d = p.direction, l = Math.hypot(d.x, d.y, d.z) || 1
+		const sp = 0.55 + 1.05 * charge
+		const vx = d.x / l * sp, vy = d.y / l * sp, vz = d.z / l * sp
+		const A = world.arrows || (world.arrows = [])
+		if (A.length >= 40) A.shift()
+		A.push({ type: "arrow", t: ARROW_T, x: p.x + vx / sp * 0.6, y: p.y - 0.15 + vy / sp * 0.6, z: p.z + vz / sp * 0.6,
+			vx: vx, vy: vy, vz: vz, life: 120, yaw: Math.atan2(vx, vz), hurt: 0, fuse: 0, anim: 0, amp: 0,
+			pl: true, g: 0.007, dmg: 2 + Math.round(charge * 5) }) // pl = strzała gracza (rani moby, nie gracza)
+		damageHeld(1) // łuk się zużywa (tylko survival)
+	}
+	function drawBowBar() { // pasek naciągu pod celownikiem (wołane z hud())
+		if (!holdingBow() || inventory.hotbarSlot !== p.bowSlot || screen !== "play") { p.bowDraw = 0; return }
+		const k = Math.min(1, (Date.now() - p.bowDraw) / BOW_FULL), w = 64
+		const x = width / 2 - w / 2, y = height / 2 + 24
+		ctx.fillStyle = "rgba(0, 0, 0, 0.55)"
+		ctx.fillRect(x - 2, y - 2, w + 4, 8)
+		ctx.fillStyle = k >= 1 ? "#ffd84a" : "#ffffff"
+		ctx.fillRect(x, y, w * k, 4)
+	}
+	function arrowMobHit(a) { // mob trafiony przez strzałę gracza albo null
+		for (const m of world.mobs) {
+			if (m.dying !== undefined) continue
+			if (Math.abs(a.x - m.x) < m.t.hw + 0.12 && Math.abs(a.z - m.z) < m.t.hw + 0.12 && a.y > m.y - 0.1 && a.y < m.y + m.t.h + 0.1) return m
+		}
+		return null
+	}
+	function arrowHurtMob(m, a) {
+		m.hp -= a.dmg
+		const l = Math.hypot(a.vx, a.vz) || 1
+		m.kx = a.vx / l * 0.14
+		m.kz = a.vz / l * 0.14
+		m.panic = m.t.hostile ? 0 : 2500
+		if (!m.t.hostile) { m.target = Math.atan2(a.vx, a.vz); m.walking = true }
+		m.hurt = 450
+		if (m.onGround) m.vy = 0.12
+		if (m.hp <= 0) { dropMobLoot(m); killMob(m) }
+	}
+	function bucketKind() { // 1 = puste wiadro, 2 = wiadro z wodą, 0 = coś innego
+		const h = inventory.hotbar[inventory.hotbarSlot]
+		return h && h === blockIds.bucket ? 1 : h && h === blockIds.waterBucket ? 2 : 0
+	}
+	function swapBucket(newId) { // survival: wiadro w ręce zmienia się na inne (stos zmniejsza się o 1)
+		if (!survival) return
+		const s = inventory.hotbarSlot
+		if (inventory.counts[s] <= 1) { inventory.hotbar[s] = newId; inventory.counts[s] = 1 }
+		else { consumeItem(s); giveItem(newId) }
+		holding = inventory.hotbar[s]
+		updateHUD = true
+	}
+	function bucketWaterTarget(range) { // pierwsze ŹRÓDŁO wody na linii wzroku (przed jakimkolwiek ciałem stałym) albo null
+		const d = p.direction, l = Math.hypot(d.x, d.y, d.z) || 1
+		for (let t = 0.2; t <= range; t += 0.05) {
+			const x = Math.round(p.x + d.x / l * t), y = Math.round(p.y + d.y / l * t), z = Math.round(p.z + d.z / l * t)
+			const s = world.getBlock(x, y, z)
+			if (!s) continue
+			if ((s & 0xff) === blockIds.waterBlock) { if (((s >> 8) & 15) === 0) return [x, y, z]; continue } // płynąca woda: patrz dalej
+			const bd = blockData[s]
+			if (bd && !bd.noCollide) return null
+		}
+		return null
+	}
+	function tryBucket() { // PPM z wiadrem w ręce; true = to było wiadro (nie stawiamy)
+		const kind = bucketKind()
+		if (!kind || p.dead || p.spectator) return false
+		if (kind === 1) { // nabieranie wody
+			const w = bucketWaterTarget(5)
+			if (w) {
+				world.setBlock(w[0], w[1], w[2], 0)
+				swapBucket(blockIds.waterBucket)
+			}
+			return true
+		}
+		// wylewanie wody: w sąsiednią komórkę ściany, na którą patrzysz
+		if (!hitBox.pos) return true
+		let x = hitBox.pos[0], y = hitBox.pos[1], z = hitBox.pos[2]
+		switch (hitBox.face) {
+			case "top": y += 1; break
+			case "bottom": y -= 1; break
+			case "south": z -= 1; break
+			case "north": z += 1; break
+			case "west": x -= 1; break
+			case "east": x += 1; break
+		}
+		if (y <= 0 || y >= maxHeight - 1) return true
+		const cur = world.getBlock(x, y, z)
+		if (cur && (cur & 0xff) !== blockIds.waterBlock) return true // zajęte
+		if (cur && ((cur >> 8) & 15) === 0) return true             // już źródło
+		world.setBlock(x, y, z, blockIds.waterBlock)
+		swapBucket(blockIds.bucket)
 		return true
 	}
 	function killMob(m) { // animacja śmierci zamiast natychmiastowego usunięcia
@@ -7260,6 +7407,8 @@ let textures = {
 		let x = width / 2 + 0.5
 		let y = height / 2 + 0.5
 
+		if (p.bowDraw) drawBowBar()
+
 		// Crosshair
 		if (!p.spectator) {
 			ctx.lineWidth = 1
@@ -7329,7 +7478,7 @@ let textures = {
 	]
 	function invCatOf(i) {
 		const d = blockData[i], n = d.name
-		if (d.toolType || n === "lighter") return "tools"
+		if (d.toolType || n === "lighter" || n === "bucket" || n === "waterBucket") return "tools"
 		if (/Egg$/.test(n)) return "eggs"
 		if (d.item) return "mats"
 		if (/Ore$/.test(n) || /^(coal|iron|gold|diamond|redstone|lapis|emerald)Block$/.test(n)) return "ores"
@@ -7597,7 +7746,11 @@ let textures = {
 		}
 		if (m.type === "chicken") { giveItem(blockIds.rawChicken); for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.feather); return }
 		if (m.type === "spider") { for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.string); return }
-		if (m.type === "skeleton") { for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.bone); return }
+		if (m.type === "skeleton") {
+			for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.bone)
+			for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.arrowItem)
+			return
+		}
 		const id = m.type === "pig" ? blockIds.rawPork : m.type === "cow" ? blockIds.rawBeef : 0
 		if (!id) return
 		for (let n = 1 + (Math.random() < 0.5 ? 1 : 0); n > 0; n--) giveItem(id)
@@ -7884,6 +8037,9 @@ let textures = {
 			R.push({ shape: [[M], [M], [S]], out: [id(n + "Sword"), 1] })
 		}
 		if (have("shears")) { const I = id("ironIngot"); R.push({ shape: [[0, I], [I, 0]], out: [id("shears"), 1] }); R.push({ shape: [[I, 0], [0, I]], out: [id("shears"), 1] }) }
+		if (have("bow")) { const T = id("string"); R.push({ shape: [[0, S, T], [S, 0, T], [0, S, T]], out: [id("bow"), 1] }) } // łuk: 3 patyki + 3 nici (odbicie w poziomie rozpoznaje gra)
+		if (have("arrowItem") && have("gravel") && have("feather")) R.push({ shape: [[id("gravel")], [S], [id("feather")]], out: [id("arrowItem"), 4] }) // żwir, patyk, pióro -> 4 strzały
+		if (have("bucket")) { const I = id("ironIngot"); R.push({ shape: [[I, 0, I], [0, I, 0]], out: [id("bucket"), 1] }) } // 3 sztabki żelaza -> wiadro
 		// ===== BRAKUJĄCE RECEPTURY =====
 		const B = n => blockIds[n]
 		const shaped = (shape, name, n) => { if (have(name)) R.push({ shape: shape, out: [B(name), n || 1] }) }
@@ -8132,9 +8288,10 @@ let textures = {
 		return inventory.main.map((id, i) => id && inventory.mainCounts[i] > 0 ? id.toString(36) + "-" + inventory.mainCounts[i].toString(36) : "0").join("_")
 	}
 	// --- PODPOWIEDŹ NARZĘDZIA W EKWIPUNKU (nazwa, wytrzymałość, obrażenia) ---
-	function toolDamageOf(d) { return TOOL_DAMAGE[d.toolType][d.tier] }
+	function toolDamageOf(d) { return d.toolType === "bow" ? "2-7" : TOOL_DAMAGE[d.toolType][d.tier] }
 	function toolLabel(d) {
 		if (d.toolType === "shears") return currentLanguage === "English" ? "Shears" : "Nożyce"
+		if (d.toolType === "bow") return currentLanguage === "English" ? "Bow" : "Łuk"
 		if (currentLanguage === "English") {
 			const t = ["Wooden", "Stone", "Iron", "Golden", "Diamond"][d.tier]
 			const k = { pickaxe: "Pickaxe", axe: "Axe", shovel: "Shovel", sword: "Sword" }[d.toolType]
@@ -8212,7 +8369,8 @@ let textures = {
 		tnt: ["TNT", "TNT"], gunpowder: ["Proch", "Gunpowder"], creeperEgg: ["Jajo przywołujące creepera", "Creeper Spawn Egg"],
 		sheepEgg: ["Jajo przywołujące owcę", "Sheep Spawn Egg"], chickenEgg: ["Jajo przywołujące kurczaka", "Chicken Spawn Egg"],
 		spiderEgg: ["Jajo przywołujące pająka", "Spider Spawn Egg"], skeletonEgg: ["Jajo przywołujące szkieleta", "Skeleton Spawn Egg"],
-		feather: ["Pióro", "Feather"], string: ["Nić", "String"], bone: ["Kość", "Bone"]
+		feather: ["Pióro", "Feather"], string: ["Nić", "String"], bone: ["Kość", "Bone"],
+		arrowItem: ["Strzała", "Arrow"], bucket: ["Wiadro", "Bucket"], waterBucket: ["Wiadro z wodą", "Water Bucket"]
 	}
 	function itemLabel(id) { // czytelna nazwa bloku albo przedmiotu w języku gry
 		const d = blockData[id], n = d && d.name, en = currentLanguage === "English"
@@ -8517,6 +8675,10 @@ let textures = {
 					p.lastPlace = Date.now()
 				} else if (e.button === 2 && tryShear()) {
 					p.lastPlace = Date.now()
+				} else if (e.button === 2 && tryBucket()) {
+					p.lastPlace = Date.now()
+				} else if (e.button === 2 && startBow()) {
+					p.lastPlace = Date.now()
 				} else if (e.button === 2 && tryEat()) {
 					p.lastPlace = Date.now()
 				} else if (e.button === 2 && holding) {
@@ -8543,6 +8705,7 @@ let textures = {
 				break
 			case 2:
 				Key.rightMouse = false
+				releaseBow()
 				break
 		}
 		mouseDown = false
@@ -9344,6 +9507,7 @@ let textures = {
 			try { survivalUpdate() } catch (e) { console.error("survival:", e) }
 			if (screen !== "play") return // gracz właśnie zginął
 
+			if (p.bowDraw) updateHUD = true
 			if (updateHUD) {
 				clear()
 				gl.clearColor(0, 0, 0, 0)

@@ -923,6 +923,8 @@ function schedule() {
 }
 
 /* ---------- import ---------- */
+/* nazwy tekstur, które w grze są płaskimi przedmiotami (item: true) - import ustawia im typ "Przedmiot" */
+var ITEM_NAME_RE = /(Sword|Pickaxe|Axe|Shovel)$|^(stick|coal|ironIngot|goldIngot|diamond|redstone|lapis|emerald|netherQuartz|shears|bow|arrowItem|bucket|waterBucket|gunpowder|feather|string|bone|rawPork|cookedPork|rawBeef|steak|rawMutton|cookedMutton|rawChicken|cookedChicken)$/;
 function importText(text, forced) {
   var found = [], re = /([A-Za-z_][A-Za-z0-9_]*)\s*:\s*["'`]([0-9a-zA-Z]{30,})["'`]/g, m, bad = 0;
   while ((m = re.exec(text))) {
@@ -961,6 +963,7 @@ function importText(text, forced) {
       orig = named ? base : null;
     } else {
       el = makeEl('block', uniqueName(name)); el.faces.one = newFace(f[1]); used.add(name);
+      if (ITEM_NAME_RE.test(name)) setKind(el, 'item');
     }
     el.orig = orig && el.name === orig ? orig : null; el.origMode = el.mode;
     if (el.kind === 'block') {
