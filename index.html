@@ -177,14 +177,15 @@
 
 		uniform sampler2D uSampler;
 		uniform float uHurt;
+		uniform vec3 uFog;
 		varying float vShadow;
 		varying vec2 vTexture;
 		varying float vFog;
 
 		vec4 fog(vec4 color) {
-			color.r += (0.33 - color.r) * vFog;
-			color.g += (0.54 - color.g) * vFog;
-			color.b += (0.72 - color.b) * vFog;
+			color.r += (uFog.r - color.r) * vFog;
+			color.g += (uFog.g - color.g) * vFog;
+			color.b += (uFog.b - color.b) * vFog;
 			return color;
 		}
 
@@ -283,7 +284,21 @@ function MineKhan() {
 			put(t, x, y, 255, (y === 6 ? 140 + f * 80 : 190 + f * 60) | 0, (y === 7 ? 40 * f : 0) | 0, 255)
 		}
 	}
-	const animated = { fire: drawFire, torch: drawTorch } // nazwa tekstury -> funkcja
+	function drawPortal(t, time) {
+		for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+			const v = Math.sin(x * 0.7 + time * 0.004) + Math.sin(y * 0.6 - time * 0.003) + Math.sin((x + y) * 0.5 + time * 0.002)
+			const k = Math.round((v + 3) / 6 * 7) / 7
+			put(t, x, y, 90 + k * 120 | 0, 20 + k * 40 | 0, 160 + k * 90 | 0, 150 + k * 60 | 0)
+		}
+	}
+	function drawLava(t, time) {
+		for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+			const v = Math.sin(x * 0.8 + 1 + time * 0.0008) + Math.sin(y * 0.7 - time * 0.0006) + Math.sin((x + y) * 0.45 + 2 + time * 0.0005) + Math.sin((x - y) * 0.6 + time * 0.0004)
+			const k = Math.round((v + 4) / 8 * 6) / 6
+			put(t, x, y, 190 + k * 65 | 0, 40 + k * 150 | 0, k * 40 | 0, 255)
+		}
+	}
+	const animated = { fire: drawFire, torch: drawTorch, netherPortal: drawPortal, lava: drawLava } // nazwa tekstury -> funkcja
 
 	let lastAnim = 0
 	function animateTextures() {
@@ -299,6 +314,10 @@ function MineKhan() {
 		}
 	}
 let textures = {
+		lava: "0g0g61grf1mn1jka4u71mn4tmn1ppzif31ssu70f1vvovsv4543222223334444444433333444444544433334444444453333334555433334332223455543222332211234554211123221123444321011332212234432101134332223333221124554322333332233455543333333334455554433333334554554433333333455444333333332334533322223333222343321112344322223",
+		lavaBucket: "0g0g700000000jhybr313tzmrj1ilgum71tqkzy71yx96gv1yy5iwv0000000000000000000000000000000000111111111111000016666666666100001555555555510000142222222221000001433333321000000143333332100000014333333210000000143333210000000014333321000000001433332100000000014332100000000001433210000000000111111000000000000000000000",
+		netherPortal: "0g0g80ozsfiu0tpsm8u0yfu7qf135vt7z17vw0541clxlmo1hbz7491mc0dzm4566543222344444566654322345555467765432345666546666532234677654566543223567664345443222346665323333222234554321222222223444321012232222334332101233333333333211234444333333332234565543334444334567654333455544567765433445665556765432335666555665432223566654",
+		obsidian: "0g0g603c6ha705kbq4f07sgyyn0b4ng1r0h915vj0qpo6bj0111110121111121111211121121112112051122533202212122022114141211100022112211302001201124021211213312114401211112212522111001121310121121221101113331121120021122230111022512011212010202221222011222202001212220221201112211011211111112120111111122122220211102",
 		grassTop: "0g0gz0f3gf0f0f3gf7j0fdhf5r0fnifb30fnl8fz0fxm8lb0g7n8jj0g7onb30ghpn9b0ghr20v0grs1z30h1ugov0h1vvgf0hbwven0hm0oov0hw1ou70i643jz0i65i4f0ig6i2n0ig7wu70iq8wsf0iqabjz0j0bbi70j0cq9r0jadq7z0jkg4xr0juh4vz0juijnj0k4jjlr0k4kydb0kelybj0kend330kood1b0koprsv0kyqrr3yflfeafj34k552efbbwa3pdlbwmpo32ifpcadx96je865lplrt8gy6a2arj6332lgl0oytyykayieo4fcpnbpwf2xf72iwft3qr3ah6mr0fm10qtpm2t012xr7mamtpnyfjejjdpp5dwdympr3ou5oaddg5yjf8bfbw5gme3wnowoidaw8216kakt0weg389upi7rwrdekprpwqgx4vpvrb0lwul29m4laje9yxlugrdad4892sopurjtgj555tp",
 		grassSide: "0g0gz0f3gf0f0fdhf5r0fnjtvj0fxm8lb0g7n8jj0g7onb30g7q1vj0grtgqn0hby9z30hw0a2n0hw1ou70hw33en0i643cv0i65i4f0ig6i2n0ig6i9r0iq8wsf0jadq7z0jkeqdb0jkhji70juijnj0k4jjlr0k4kydb0kelybj0kend330kood1b0koprsv0kyqrr30ordrzz0u30g730wa4vzz0xnyl8f11lrk7315qj7jz1fh47pbp2i2koo7h8d10ej6hpbpl18p2rgm2o91yvinyvcvqrk2h4yaxt3pxsfyxxviimx5xvx7sxvvxsvrvxsvvsxxvxsssvvsvvvyyvvvwvvyyvyyvxvxvvyyxxvvxsxxvvxxxvvxvxvsvxxvvvsvvxsvvssvvvvvyyvxvxvyyvyxsyysxxwvxvvxxyvxtxxvsxvsvsxvxxyvvvvvvvyyvxvvuvxxvsysvyxxxvsyvsvsyyvxvvxxxvyxxvwvxxvvxxvs",
 		leaves: "0g0gz0000000003wgzj003whrz003wk5b003y0vz003zegv004251b0043kzj0044x6n0046ewv0047rpb0047v2700495hb004anlr004derj004eubj004g73z004g9of004hkov004j1fj004khz3004lrsv004n85b004n9q7004q22n004rfgf004ritb004ss1r004ubcv004vmrj004x2wv004zv9b004zwn3005188v0051csfo0ga0rpi30s4000000he0p40o40v80ahuq030h03or0r0t6j60h08p000p1v00n7d0vs40fyrp00k00ews500wke040iv8d0d85ysh13x0arjwrvwmu7s40k0w5pi0yp0iejess000200c0k8wds00arq0s0t00qq3p0508000s6wwj400spi2kqs00m0300a0000o0i7ji750qmm0w90w8nib0s0cv03prwdx0v810a0l0k000b00k0dg00m0k0",
@@ -482,6 +501,14 @@ let textures = {
 		skeletonSkin: "0g0g41bcqo731hhcr271ldqt4v1pa4v7j1132231212210312123220201312321221210012222112111212331101210230011033213220111222120012121212221013312221202231221030101220310123020121312323211220121321232011121221121332120111120222211102001320120122321230130210011200122131022222223121202210321303203020",
 		skeletonFace: "0g0g808cu5fj0b546wv0un2fpb0xfcjy71bcqo731hhcr271ldqt4v1pa4v7j5576675656654756567664645756765665654456666556555656775545654674455477657664555666000056560000665403306665033075660330545603304567000062250000655664565225676455565665522776564555564666655546445764171717115674574617171711566575466666667565646654765747647464",
 		skeletonEgg: "0g0g5000000008cu4n30jhybcv1jpks8v1z141z30000000000000000000000000000000000000333333000000000332222330000000034422223000000032412222230000003222222223000000222212222200000322222212223000002222222222000000321222222300000032222221230000000322212230000000033222233000000000333333000000000000000000000",
+		pigmanSkin: "0g0g90ulgm4f0yjzzsv12drsov17e2tbz18icg731aqc16n1dim1vj1fqu3271hz7qwv0848877484558472485376504822347722425038433355438767405452673237267403266854633483738173382355370277311582663663783052333787524574528572737750688463557842431557638468673135425346647547045875256584505022452774373333465227678406450355742844365523367753306644",
+		pigmanFace: "0g0gg0bodybj0kkt5hb0p0sb270th2pz312drsov17e2tbz18icg731aqc16n1dim1vj1f6mfpb1fqu3271hz7qwv1o3ldz31s029kv1ukb6rj1veifwfa846487a58a84ba4b6765467a878756b7564b84abb555b4675aa54a768667456761111a46a11115445e0ee88b400ee8788e0eeb67500ee56574a5a7b65b6775485a8adddddda8788aa4bac2cc2c7b47658bb8c2cc2c765866758b999999b66aa4884f333333f88b644a4f748685f545768a777aa566648b5aa65ab7668844a67",
+		ghastSkin: "0g0g61nlyvwf1pk5wxr1ricxz31tgjz0f1ver01r1wsw0sf3101021315355344251433304101514251040243044413502113304134330050445151323512215121124430014145505355255430302225234343123040503130542151033354110142420241331420330014230501432325115123552304103042520351201333414340134402325211353331300545050441141530320520",
+		ghastFace: "0g0g90g5m8sf12fukn31jpkttr1nlyvwf1pk5wxr1ricxz31tgjz0f1ver01r1wsw0sf6678463733576575868334378785546678838735855645386553364758745858443658548758888843047705704760647700000450000047786336337764768477438685334437335785776853757633843562222226854767578481157386764876643473344566757386635774685743757634364846555373483768835585",
+		ghastShootFace: "0g0gc0g4d4an12c33zz1nlyvwf1nzu03j1pk5wxr1ricxz31sh4sn31tgjz0f1ver01r1wsw0sf1yvw5j31z0igov77894728225875859792242898955477899298259557452975522748598459594433333493333399423aba3583aba374883aba3453aba348893333328333339488429795224428225895800000058722942570111107954878589016610297874987701111044577858290000004795842858724274947555282492879925595",
+		fireballTex: "0g0g60xvy9rz1o052bj1ywigan1yxzy7z1yz8zjz1z0r2f33000030000300003030001311113000000311123221130000013222232221300001232444422213031122444444221130322445555442210013244555544321001234455554423100122445555442230311224444442211303122244442321000031222322223100000311223211130000003111131000303000030000300003",
+		pigmanEgg: "0g0g500000000p197un0yjzzsv1dim1vj1ukb6rj0000000000000000000000000000000000000111111000000000113333110000000014433331000000013423333310000001333333331000000333323333300000133333323331000003333333333000000132333333100000013333332310000000133323310000000011333311000000000111111000000000000000000000",
+		ghastEgg: "0g0g500000000g5m8sf1d0wq9r1nzu03j1ver01r0000000000000000000000000000000000000222222000000000224444220000000023344442000000024314444420000002444444442000000444414444400000244444414442000004444444444000000241444444200000024444441420000000244414420000000022444422000000000222222000000000000000000000",
 		arrowTex: "0g0g50u1ty4f0yi766712yhkov1bcqqkf1s2ey9r3333333333333333333333333333333333333333333333330112000211000011220010101021010202000001101100200101100100121110121000110202000121120121011001200201121100201211212000021120001002111100120200102220010022210110444444444444444444444444444444444444444444444444",
 		shears: "0g0g500000000rslc730xfl0jj15p1n9b1nm4k5b0000000000000000000000000000000000000000000000400033300000000420003030000000220000331000004200000000010004200000000000122200000000000022000000000000001244000000000001002240000000331000002200000030300000002200003330000000002000000000000000000000000000000000",
 		bow: "0g0g600000000p192pr12dymm71e50qv31fh2p6n1s2ey9r0000000000000000000000111111110000000122222223000000142000005000000144000005000000144000005000000122000005000000012000005000000001200005000000000120005000000000012005000000000001205000000000000125000000000000013000000000000000000000000000000000000000000000",
@@ -777,6 +804,18 @@ let textures = {
 		{ name: "bucket", special: true, item: true },
 		{ name: "waterBucket", special: true, item: true }
 	)
+	blockData.push(
+		{ name: "obsidian" },
+		{ name: "netherPortal", transparent: true, shadow: false, noCollide: true, special: true, hidden: true }
+	)
+	blockData.push(
+		{ name: "lava", transparent: true, noCollide: true, shadow: false, hidden: true }, // LAVA_OPT_V1
+		{ name: "lavaBucket", special: true, item: true }
+	)
+	blockData.push(
+		{ name: "pigmanEgg", special: true },
+		{ name: "ghastEgg", special: true }
+	) // NETHER_MOBS_V1: na końcu listy, żeby nie przesuwać ID zapisanych światów
 	const BLOCK_COUNT = blockData.length;
 
 	
@@ -1243,13 +1282,7 @@ let textures = {
 	}
 
 	function save() {
-		saveToDB(world.id, {
-			id: world.id,
-			edited: Date.now(),
-			name: world.name,
-			version: version,
-			code: world.getSaveString()
-		}).then(() => world.edited = Date.now()).catch(e => console.error(e))
+		saveGame()
 	}
 
 	
@@ -1343,7 +1376,7 @@ let textures = {
 
 	
 	let settings = {
-		renderDistance: 10,
+		renderDistance: (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? 4 : ((navigator.hardwareConcurrency || 8) <= 4 ? 6 : 10), // słabszy sprzęt = mniejszy zasięg
 		fov: 70, 
 		mouseSense: 100 
 	}
@@ -1487,6 +1520,7 @@ let textures = {
 	let screen = "main menu"
 	let previousScreen = screen
 	function changeScene(newScene) {
+		if (newScene === "main menu" && world && world.dim) leaveNether()
 		if (screen === "options") {
 			saveToDB("settings", settings).catch(e => console.error(e))
 		}
@@ -1556,6 +1590,9 @@ let textures = {
 	//}
 
 	function play() {
+		aqSince = 0
+		finishTravel()
+		applyDim()
 		returnInvItems()
 		canvas.onblur()
 		p.lastBreak = Date.now()
@@ -1786,6 +1823,18 @@ let textures = {
 		],
 		cull: { top: 0, bottom: 3, north: 0, south: 0, east: 0, west: 0 },
 		texVerts: [], varients: [], buffer: null, size: 6, rotate: false, flip: true
+	},
+	portal: {
+		verts: [
+			[objectify( 0,  0, 7, 16,  2, 0, 0)], //bottom
+			[objectify( 0, 16, 9, 16,  2, 0, 0)], //top
+			[objectify(16, 16, 9, 16, 16, 0, 0)], //north
+			[objectify( 0, 16, 7, 16, 16, 0, 0)], //south
+			[objectify(16, 16, 7,  2, 16, 0, 0)], //east
+			[objectify( 0, 16, 9,  2, 16, 0, 0)]  //west
+		],
+		cull: { top: 0, bottom: 0, north: 0, south: 0, east: 0, west: 0 },
+		texVerts: [], varients: [], buffer: null, size: 6, rotate: true, flip: false
 	},
 	}
 	win.shapes = shapes
@@ -2113,6 +2162,17 @@ let textures = {
 			b.shape = shape
 			blockData[base.id | (r << 11)] = b
 		}
+
+		// Portal Netheru: stan 0 = płytka w płaszczyźnie X-Y, stan (2 << 11) = w płaszczyźnie Z-Y
+		{
+			const base = blockData[blockIds.netherPortal]
+			base.shape = shapes.portal.varients[0]
+			const b = Object.create(base)
+			b.shape = shapes.portal.varients[4]
+			blockData[base.id | (2 << 11)] = b
+		}
+
+		for (let L = 1; L <= 8; L++) blockData[blockIds.lava | (L << 8)] = blockData[blockIds.lava] // płynąca lawa
 
 		// Klapa: stan = id | obrót (0x1800) | otwarta (0x400) | góra (0x100)
 		{
@@ -2819,7 +2879,7 @@ let textures = {
 	}
 	function runRayTrace(x, y, z) {
 		let block = world.getBlock(x, y, z)
-		if (block && (block & 0xff) !== blockIds.waterBlock) {
+		if (block && (block & 0xff) !== blockIds.waterBlock && (block & 0xff) !== blockIds.netherPortal && (block & 0xff) !== blockIds.lava) {
 			let shape = blockData[block].shape
 			let rt = rayTrace(x, y, z, blockData[block].shape)
 
@@ -3101,6 +3161,17 @@ let textures = {
 		const under = top !== null && p.y < top
 		if (under !== !!p.underwater) { p.underwater = under; updateHUD = true }
 
+		// lawa (każdy tryb): spowolnienie i pomarańczowy ekran, gdy głowa jest w lawie
+		const lavaBody = lavaContact()
+		const lavaEye = lavaEyeIn()
+		if (lavaEye !== !!p.lavaView) { p.lavaView = lavaEye; updateHUD = true }
+		if (lavaBody && !p.spectator) {
+			const lv = p.velocity
+			lv.x *= 0.5; lv.z *= 0.5
+			if (p.flying) lv.y *= 0.5
+			else { lv.y = Math.max(lv.y, -0.05); if (Key[" "]) lv.y = Math.max(lv.y, 0.12) }
+		}
+
 		if (p.spectator || p.flying) return
 		const v = p.velocity
 		const depth = top === null ? 0 : top - (p.y - p.bottomH)
@@ -3164,6 +3235,9 @@ let textures = {
 		explosion: ["You blew up", "Wysadziło cię w powietrze"],
 		arrow: ["You were shot by a skeleton", "Zastrzelił cię szkielet"],
 		spider: ["You were slain by a spider", "Zabił cię pająk"],
+		lava: ["You tried to swim in lava", "Próbowałeś pływać w lawie"],
+		pigman: ["You were slain by a zombified piglin", "Zabił cię zombie pigman"],
+		fireball: ["You were fireballed by a ghast", "Ghast zabił cię kulą ognia"],
 		other: ["You died", "Zginąłeś"]
 	}
 	const HEART = ["011000110", "111101111", "111111111", "111111111", "111111111", "011111110", "001111100", "000111000", "000010000"]
@@ -3215,6 +3289,7 @@ let textures = {
 	}
 
 	function respawn() {
+		leaveNether()
 		const spawn = findSpawn()
 		p.x = spawn[0]
 		p.y = spawn[2]
@@ -3231,7 +3306,7 @@ let textures = {
 		inventory.holding = 0; inventory.holdCount = 0
 		holding = 0
 		resetSurvivalState()
-		p.survWorld = world
+		p.survWorld = homeWorld(world)
 		changeScene("loading") // doczytuje chunki wokół punktu odrodzenia i sam wraca do gry
 	}
 
@@ -3239,9 +3314,9 @@ let textures = {
 		syncInventory()
 		tickFurnaces()
 		if (!survival || p.spectator) { p.survWorld = null; mineReset(); return }
-		if (p.survWorld !== world) { // nowy świat albo przełączenie trybu
+		if (p.survWorld !== homeWorld(world)) { // nowy świat albo przełączenie trybu
 			resetSurvivalState()
-			p.survWorld = world
+			p.survWorld = homeWorld(world)
 			p.flying = false
 		}
 		const now = Date.now()
@@ -3280,10 +3355,17 @@ let textures = {
 			p.air = Math.min(MAX_AIR, p.air + dt * 0.08) // szybki oddech po wynurzeniu
 		}
 
+		// --- lawa: spowolnienie, 4 obrażenia na 0,5 s, podpalenie ---
+		const inLava = lavaContact()
+		if (inLava) {
+			p.fallY = p.y
+			hurtPlayer(4, "lava")
+			if (p.dead) return
+		}
 		// --- ogień: podpalenie na 8 s, 1 obrażenie na sekundę, woda gasi ---
-		if (inWater) {
+		if (inWater && !inLava) {
 			p.burn = 0
-		} else if (bodyState(blockIds.fire)) {
+		} else if (inLava || bodyState(blockIds.fire)) {
 			if (p.burn <= 0) {
 				p.burnTick = 0
 				p.burn = BURN_TIME
@@ -3377,7 +3459,8 @@ let textures = {
 	const BREAK_RULES = [
 		// [wzór nazwy, twardość, narzędzie, czy WYMAGA narzędzia do dropu, minimalny poziom narzędzia]
 		// poziomy: 0 drewno/złoto, 1 kamień, 2 żelazo, 3 diament
-		[/^(waterBlock|bedrock)$/, Infinity, null, false, 0], // nie do wykopania
+		[/^(waterBlock|bedrock|netherPortal|lava)$/, Infinity, null, false, 0], // nie do wykopania
+		[/^obsidian$/, 20, "pickaxe", true, 3], // tylko diamentowy kilof (poziom 3)
 		[/^(fire|torch|tnt)$/, 0, null, false, 0],
 		[/eaves$/, 0.2, null, false, 0],
 		[/lass$/, 0.3, null, false, 0],
@@ -3468,8 +3551,8 @@ let textures = {
 	}
 		function syncInventory() { // jeden wspólny ekwipunek dla obu trybów: ilości są te same w kreatywnym i w survivalu
 		const h = inventory.hotbar, c = inventory.counts
-		if (inventory.owner !== world) { // pierwsza klatka w nowym albo wczytanym świecie
-			inventory.owner = world
+		if (inventory.owner !== homeWorld(world)) { // pierwsza klatka w nowym albo wczytanym świecie
+			inventory.owner = homeWorld(world)
 			inventory.main.fill(0); inventory.mainCounts.fill(0); inventory.craft.fill(0); inventory.craftCounts.fill(0)
 			inventory.holding = 0; inventory.holdCount = 0
 			furnaces.clear(); furnLast = 0
@@ -3870,12 +3953,13 @@ let textures = {
 			case "east": x += 1; break
 		}
 		const cur = world.getBlock(x, y, z)
-		if ((cur && (cur & 0xff) !== blockIds.waterBlock) || y <= 0 || y >= maxHeight - 1) return
+		if ((cur && (cur & 0xff) !== blockIds.waterBlock && (cur & 0xff) !== blockIds.lava) || y <= 0 || y >= maxHeight - 1) return
 		// nie stawiaj bloków w mobach (jajka, zapalniczka i bloki bez kolizji są wyjątkiem)
 		if (holding !== blockIds.lighter && !eggMobType(holding) && !blockData[holding].noCollide
 			&& (mobInBlock(x, y, z) || (holding === blockIds.oakDoorBottom && mobInBlock(x, y + 1, z)))) return
 
-		if (holding === blockIds.lighter) { // zapalniczka stawia ogień
+		if (holding === blockIds.lighter) { // zapalniczka stawia ogień (albo zapala portal w ramce z obsydianu)
+			if (tryLightPortal(x, y, z)) { p.lastPlace = Date.now(); return }
 			world.setBlock(x, y, z, blockIds.fire)
 			p.lastPlace = Date.now()
 			return
@@ -4006,7 +4090,7 @@ let textures = {
 		if (!block) {
 			return 1
 		}
-		if ((type & 0xff) === blockIds.waterBlock && (block & 0xff) === blockIds.waterBlock) {
+		if (((type & 0xff) === blockIds.waterBlock || (type & 0xff) === blockIds.lava) && (block & 0xff) === (type & 0xff)) {
 			return 0
 		}
 
@@ -4152,13 +4236,13 @@ let textures = {
 		return (sx2 - sx) * y + sx
 	}
 
-	function waterCorner(x, y, z, dx, dz, blocks) { // wysokość narożnika wody (0-1)
+	function waterCorner(x, y, z, dx, dz, blocks, fid) { // wysokość narożnika cieczy (0-1)
 		let total = 0, weight = 0
 		for (let i = 0; i < 4; i++) {
 			const cx = x + (i & 1 ? dx : 0), cz = z + (i & 2 ? dz : 0)
 			const s = getBlock(cx, y, cz, blocks)
-			if ((s & 0xff) === blockIds.waterBlock) {
-				if ((getBlock(cx, y + 1, cz, blocks) & 0xff) === blockIds.waterBlock) return 1
+			if ((s & 0xff) === fid) {
+				if ((getBlock(cx, y + 1, cz, blocks) & 0xff) === fid) return 1
 				const lvl = (s >> 8) & 15
 				const w = lvl === 0 ? 10 : 1
 				total += WATER_H[lvl] / 16 * w
@@ -4169,9 +4253,9 @@ let textures = {
 		}
 		return weight ? total / weight : 1
 	}
-	function waterVertY(vy, vx, vz, x, y, z, blocks) {
+	function waterVertY(vy, vx, vz, x, y, z, blocks, fid) {
 		if (vy < -0.49) return vy // dolna krawędź zostaje
-		return waterCorner(x, y, z, vx > 0 ? 1 : -1, vz > 0 ? 1 : -1, blocks) - 0.5
+		return waterCorner(x, y, z, vx > 0 ? 1 : -1, vz > 0 ? 1 : -1, blocks, fid || blockIds.waterBlock) - 0.5
 	}
 	class Section {
 		constructor(x, y, z, size, chunk) {
@@ -4324,7 +4408,7 @@ let textures = {
 			for (let i = 0; i < length; i++) {
 				data = rData[i]
 				block = blockData[pallete[data & 0x1fff]]
-				if ((block.id === blockIds.waterBlock) !== (pass === 1)) continue // pass 0 = bloki, 1 = woda
+				if ((block.id === blockIds.waterBlock || block.id === blockIds.netherPortal) !== (pass === 1)) continue // pass 0 = bloki, 1 = woda
 				tex = block.textures
 				sides = data >> 13 & 0x3f
 				loc = data >> 19 & 0xfff
@@ -4338,7 +4422,8 @@ let textures = {
 
 				shapeVerts = block.shape.verts
 				shapeTexVerts = block.shape.texVerts
-				const isWater = block.id === blockIds.waterBlock
+				const isWater = block.id === blockIds.waterBlock || block.id === blockIds.lava
+				const fluidId = block.id
 
 				let texNum = 0
 				for (let n = 0; n < 6; n++) {
@@ -4361,10 +4446,10 @@ let textures = {
 							texShapeVerts = shapeTexVerts[n][facei]
 							let wy0 = verts[1], wy1 = verts[4], wy2 = verts[7], wy3 = verts[10]
 							if (isWater) {
-								wy0 = waterVertY(verts[1], verts[0], verts[2], x, y, z, blocks)
-								wy1 = waterVertY(verts[4], verts[3], verts[5], x, y, z, blocks)
-								wy2 = waterVertY(verts[7], verts[6], verts[8], x, y, z, blocks)
-								wy3 = waterVertY(verts[10], verts[9], verts[11], x, y, z, blocks)
+								wy0 = waterVertY(verts[1], verts[0], verts[2], x, y, z, blocks, fluidId)
+								wy1 = waterVertY(verts[4], verts[3], verts[5], x, y, z, blocks, fluidId)
+								wy2 = waterVertY(verts[7], verts[6], verts[8], x, y, z, blocks, fluidId)
+								wy3 = waterVertY(verts[10], verts[9], verts[11], x, y, z, blocks, fluidId)
 							}
 
 							barray[index] = verts[0] + x2
@@ -4461,11 +4546,11 @@ let textures = {
 			this.tops = new Uint8Array(16 * 16); // Store the heighest block at every (x,z) coordinate
 			this.optimized = false
 			this.generated = false; // Terrain
-			this.populated = superflat; // Trees and ores
+			this.populated = superflat || !!(world && world.dim); // Trees and ores
 			this.lazy = false
 			this.edited = false
 			this.loaded = false
-			this.caves = !caves
+			this.caves = !caves || !!(world && world.dim)
 		}
 		getBlock(x, y, z) {
 			let s = y >> 4
@@ -4842,7 +4927,7 @@ let textures = {
 		}
 	}
 	// ===== MOBY (pasywne) =====
-	const MAX_MOBS = 16
+	const MAX_MOBS = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? 8 : 16
 	const MOB_HARD_CAP = 40 // limit razem z jajkami
 	const MOB_SPAWN_MIN = 14, MOB_SPAWN_MAX = 40, MOB_DESPAWN = 70
 	const MOB_GRAVITY = 0.03
@@ -5070,6 +5155,8 @@ let textures = {
 		if (id === blockIds.chickenEgg) return "chicken"
 		if (id === blockIds.spiderEgg) return "spider"
 		if (id === blockIds.skeletonEgg) return "skeleton"
+		if (id === blockIds.pigmanEgg) return "pigman"
+		if (id === blockIds.ghastEgg) return "ghast"
 		return null
 	}
 	function trySpawnZombie() {
@@ -5156,6 +5243,7 @@ let textures = {
 		if (!A || !A.length) return
 		for (let i = A.length - 1; i >= 0; i--) {
 			const a = A[i]
+			if (a.fb) continue // kule ognia: tickFireballs
 			a.life -= dt
 			let dead = a.life <= 0
 			const n = Math.max(1, Math.ceil(Math.hypot(a.vx, a.vy, a.vz) * dt / 0.35)), h = dt / n
@@ -5324,7 +5412,7 @@ let textures = {
 			const d = Math.max(0.1, Math.hypot(dx, dy, dz))
 			const dmg = explosionDamage(d, R)
 			if (dmg > 0) {
-				hurtPlayer(dmg, "explosion")
+				hurtPlayer(dmg, explCause || "explosion")
 				const imp = 1 - d / (2 * R)
 				if (!p.flying) {
 					p.velocity.x += dx / d * imp * 0.9
@@ -5490,8 +5578,9 @@ let textures = {
 
 		if (now > world.nextMobSpawn) {
 			world.nextMobSpawn = now + 2500
-			if (mobs.length < MAX_MOBS && Math.random() < 0.47) trySpawnHerd()
-			if (survival && !p.spectator && !p.dead) { trySpawnZombie(); trySpawnCreeper(); trySpawnHostile("spider", 2, 0.01); trySpawnHostile("skeleton", 2, 0.01) }
+			if (!world.dim && mobs.length < MAX_MOBS && Math.random() < 0.47) trySpawnHerd()
+			if (!world.dim && survival && !p.spectator && !p.dead) { trySpawnZombie(); trySpawnCreeper(); trySpawnHostile("spider", 2, 0.01); trySpawnHostile("skeleton", 2, 0.01) }
+			if (world.dim === 1 && survival && !p.spectator && !p.dead) netherSpawnTick()
 		}
 
 		for (let i = mobs.length - 1; i >= 0; i--) {
@@ -5508,6 +5597,7 @@ let textures = {
 			const ccx = Math.round(m.x) >> 4, ccz = Math.round(m.z) >> 4
 			const chunk = world.chunks[ccx] && world.chunks[ccx][ccz]
 			if (!chunk || !chunk.loaded) continue
+			if (t.ghast) { if (m.dying === undefined) ghastTick(m, dt, now); continue }
 
 			// decyzje
 			m.timer -= dt * 33
@@ -5534,10 +5624,10 @@ let textures = {
 			m.chasing = false
 			if (t.creeper) m.swelling = false
 			// zombie: goni i atakuje gracza tylko w survivalu
-			if (m.t.hostile && m.dying === undefined && survival && !p.dead && !p.spectator && !inWater) {
+			if (m.t.hostile && m.dying === undefined && survival && !p.dead && !p.spectator && !inWater && (!t.neutral || m.anger > now)) {
 				const pdx = p.x - m.x, pdz = p.z - m.z
 				const pd2 = pdx * pdx + pdz * pdz
-				if (pd2 < ZOMBIE_SIGHT * ZOMBIE_SIGHT && p.y - p.bottomH < m.y + t.h + 1 && p.y > m.y - 4) {
+				if (pd2 < (t.neutral ? 1600 : ZOMBIE_SIGHT * ZOMBIE_SIGHT) && p.y - p.bottomH < m.y + t.h + 1 && p.y > m.y - 4) {
 					m.timer = 400
 					m.chasing = true
 					m.target = Math.atan2(pdx, pdz)
@@ -5586,8 +5676,16 @@ let textures = {
 			let diff = m.target - m.yaw
 			diff = Math.atan2(Math.sin(diff), Math.cos(diff))
 			m.yaw += diff * Math.min(1, 0.15 * dt)
+			if (m.walking && m.dying === undefined && !(m.burn > 0 && m.panic > 0)) { // omijanie lawy i ognia
+				const ax = Math.round(m.x + Math.sin(m.target) * 0.9), az = Math.round(m.z + Math.cos(m.target) * 0.9), ay = Math.round(m.y + 0.1)
+				const hz = (yy) => { const id = world.getBlock(ax, yy, az) & 0xff; return id === blockIds.lava || id === blockIds.fire }
+				if (hz(ay) || hz(ay - 1)) {
+					if (m.t.hostile) m.walking = false // wróg staje przed ogniem
+					else { m.target += Math.PI + (Math.random() - 0.5); m.panic = 0 } // zwierzę zawraca
+				}
+			}
 			const moving = m.dying === undefined && (m.walking || m.panic > 0 || inWater)
-			const speed = (m.panic > 0 ? t.speed * 2.2 : t.speed) * (inWater ? 0.7 : 1)
+			const speed = (m.panic > 0 ? t.speed * 2.2 : t.speed) * (inWater ? 0.7 : 1) * (t.neutral && m.anger > now ? 2 : 1)
 			let mvx = 0, mvz = 0
 			if (moving && Math.abs(diff) < 1.2) { mvx = Math.sin(m.yaw) * speed; mvz = Math.cos(m.yaw) * speed }
 
@@ -5677,12 +5775,39 @@ let textures = {
 			}
 
 
-			// ogień pali moba
-			if (m.dying === undefined && (world.getBlock(Math.round(m.x), Math.round(m.y + 0.1), Math.round(m.z)) & 0xff) === blockIds.fire && now > (m.burnT || 0)) {
-				m.burnT = now + 1000
-				m.hp--
-				m.hurt = 450
-				if (m.hp <= 0) killMob(m)
+			// ogień i lawa ranią moba (MOB_FIRE_V1): podpalenie 8 s, 1 życie na sekundę, lawa 4 życia co 0,5 s, woda gasi
+			if (m.dying === undefined && !t.fireImmune) {
+				const mx = Math.round(m.x), mz = Math.round(m.z)
+				let inLavaM = false
+				for (let cy = Math.round(m.y - 0.4); cy <= Math.round(m.y + t.h); cy++) {
+					const top = lavaTopAt(mx, cy, mz)
+					if (top !== null && m.y < top && m.y + t.h > cy - 0.5) { inLavaM = true; break }
+				}
+				const inFireM = !inLavaM && ((world.getBlock(mx, Math.round(m.y + 0.1), mz) & 0xff) === blockIds.fire || (world.getBlock(mx, Math.round(m.y + t.h * 0.5), mz) & 0xff) === blockIds.fire)
+				if (inWater && !inLavaM) m.burn = 0
+				else if (inLavaM || inFireM) {
+					if (!(m.burn > 0)) { // dopiero się zapala
+						m.burnT = now + 1000
+						if (inFireM) { m.hp--; m.hurt = 450; if (m.hp <= 0) killMob(m) }
+					}
+					m.burn = 8000
+				}
+				if (inLavaM && m.dying === undefined && now > (m.lavaT || 0)) {
+					m.lavaT = now + 500
+					m.hp -= 4
+					m.hurt = 450
+					if (m.hp <= 0) killMob(m)
+				}
+				if (m.burn > 0 && m.dying === undefined) {
+					m.burn -= dt * 33
+					if (now > (m.burnT || 0)) {
+						m.burnT = now + 1000
+						m.hp--
+						m.hurt = 450
+						if (!m.t.hostile) { m.panic = 1500; m.walking = true; m.target = Math.random() * Math.PI * 2 } // zwierzę biega w panice
+						if (m.hp <= 0) killMob(m)
+					}
+				}
 			}
 			// animacja nóg
 			m.amp += ((moving ? 1 : 0) - m.amp) * 0.2 * dt
@@ -5690,13 +5815,14 @@ let textures = {
 		}
 		mobCollisions(mobs, dt)
 		tickArrows(dt)
+		tickFireballs(dt)
 	}
 	function renderMobs() {
 		const mobs = world.arrows && world.arrows.length ? world.mobs.concat(world.arrows) : world.mobs
 		if (!mobs.length) return
 		const arr = mobArray
 		let idx = 0, normalEnd = 0, hurtEnd = 0
-		const grp = m => (m.fuse > 0 && Math.floor(m.fuse / 125) % 2 === 0) ? 2 : (m.hurt > 0 ? 1 : 0)
+		const grp = m => (m.fuse > 0 && Math.floor(m.fuse / 125) % 2 === 0) ? 2 : ((m.hurt > 0 || (m.burn > 0 && (Date.now() >> 8 & 1))) ? 1 : 0)
 		const ordered = mobs.filter(m => grp(m) === 0).concat(mobs.filter(m => grp(m) === 1), mobs.filter(m => grp(m) === 2))
 		const first1 = ordered.findIndex(m => grp(m) >= 1), first2 = ordered.findIndex(m => grp(m) === 2)
 		for (let mi = 0; mi < ordered.length; mi++) {
@@ -5713,7 +5839,7 @@ let textures = {
 				sc = 1 - Math.max(0, (m.dying - 400) / 200) // ostatnie 0,2 s kurczy się
 			}
 			const skin = textureCoords[textureMap[m.t.skin]]
-			const face = textureCoords[textureMap[m.t.face]]
+			const face = textureCoords[textureMap[(m.charging && m.t.face2) || m.t.face]]
 			const sw = m.fuse > 0 ? 1 + 0.4 * Math.min(1, m.fuse / CREEPER_FUSE) : 1 // creeper puchnie
 			for (const part of m.t.parts) {
 				if (part[9] && m.sheared) continue // ostrzyżona owca: bez wełny
@@ -5767,6 +5893,7 @@ let textures = {
 		gl.enable(gl.CULL_FACE)
 	}
 	function hitMob() { // uderzenie moba na celowniku; zwraca true, jeśli trafiono
+		if (world && hitFireball()) return true
 		if (!world || !world.mobs.length || p.spectator) return false
 		const d = p.direction
 		const o = [p.x, p.y, p.z], dir = [d.x, d.y, d.z]
@@ -5792,6 +5919,7 @@ let textures = {
 		}
 		if (!best) return false
 		best.hp -= attackDamage()
+		if (best.type === "pigman") angerPigmen(best)
 		p.lastAttack = Date.now()
 		best.panic = best.t.hostile ? 0 : 2500
 		const ax = best.x - p.x, az = best.z - p.z, l = Math.hypot(ax, az) || 1
@@ -5913,6 +6041,7 @@ let textures = {
 	}
 	function arrowHurtMob(m, a) {
 		m.hp -= a.dmg
+		if (m.type === "pigman") angerPigmen(m)
 		const l = Math.hypot(a.vx, a.vz) || 1
 		m.kx = a.vx / l * 0.14
 		m.kz = a.vz / l * 0.14
@@ -5924,7 +6053,7 @@ let textures = {
 	}
 	function bucketKind() { // 1 = puste wiadro, 2 = wiadro z wodą, 0 = coś innego
 		const h = inventory.hotbar[inventory.hotbarSlot]
-		return h && h === blockIds.bucket ? 1 : h && h === blockIds.waterBucket ? 2 : 0
+		return h && h === blockIds.bucket ? 1 : h && h === blockIds.waterBucket ? 2 : h && h === blockIds.lavaBucket ? 3 : 0
 	}
 	function swapBucket(newId) { // survival: wiadro w ręce zmienia się na inne (stos zmniejsza się o 1)
 		if (!survival) return
@@ -5946,12 +6075,27 @@ let textures = {
 		}
 		return null
 	}
+	function bucketLavaTarget(range) { // pierwsza lawa na linii wzroku (przed jakimkolwiek ciałem stałym) albo null
+		const d = p.direction, l = Math.hypot(d.x, d.y, d.z) || 1
+		for (let t = 0.2; t <= range; t += 0.05) {
+			const x = Math.round(p.x + d.x / l * t), y = Math.round(p.y + d.y / l * t), z = Math.round(p.z + d.z / l * t)
+			const s = world.getBlock(x, y, z)
+			if (!s) continue
+			if ((s & 0xff) === blockIds.lava) { if (((s >> 8) & 15) === 0) return [x, y, z, t]; continue } // płynąca lawa: patrz dalej
+			const bd = blockData[s]
+			if (bd && !bd.noCollide) return null
+		}
+		return null
+	}
 	function tryBucket() { // PPM z wiadrem w ręce; true = to było wiadro (nie stawiamy)
 		const kind = bucketKind()
 		if (!kind || p.dead || p.spectator) return false
 		if (kind === 1) { // nabieranie wody
-			const w = bucketWaterTarget(5)
-			if (w) {
+			const w = bucketWaterTarget(5), lv = bucketLavaTarget(5)
+			if (lv && (!w || Math.hypot(w[0] - p.x, w[1] - p.y, w[2] - p.z) > lv[3])) {
+				world.setBlock(lv[0], lv[1], lv[2], 0)
+				swapBucket(blockIds.lavaBucket)
+			} else if (w) {
 				world.setBlock(w[0], w[1], w[2], 0)
 				swapBucket(blockIds.waterBucket)
 			}
@@ -5970,9 +6114,9 @@ let textures = {
 		}
 		if (y <= 0 || y >= maxHeight - 1) return true
 		const cur = world.getBlock(x, y, z)
-		if (cur && (cur & 0xff) !== blockIds.waterBlock) return true // zajęte
-		if (cur && ((cur >> 8) & 15) === 0) return true             // już źródło
-		world.setBlock(x, y, z, blockIds.waterBlock)
+		if (cur && (cur & 0xff) !== blockIds.waterBlock && (cur & 0xff) !== blockIds.lava) return true // zajęte
+		if (cur && ((cur >> 8) & 15) === 0 && (kind !== 3 || (cur & 0xff) === blockIds.lava)) return true // już źródło
+		world.setBlock(x, y, z, kind === 3 ? blockIds.lava : blockIds.waterBlock)
 		swapBucket(blockIds.bucket)
 		return true
 	}
@@ -5980,6 +6124,7 @@ let textures = {
 		if (m.dying === undefined) { m.dying = 0; m.hurt = 1 }
 	}
 	let fogDist = 16
+	let lastQueueSort = 0
 	class World {
 		constructor() {
 			generatedChunks = 0
@@ -6424,16 +6569,17 @@ let textures = {
 			}
 			this.fireTick()
 			this.waterTick()
+			this.lavaTick()
 
 			do {
 				let doneWork = false
 				debug.start = performance.now()
 				if (this.meshQueue.length) {
 					// Update all chunk meshes.
-					let len = this.meshQueue.length - 1
+					// siatki w limicie czasu na klatkę (reszta w następnej), podczas wczytywania bez limitu
 					do {
 						this.meshQueue.pop().genMesh()
-					} while(this.meshQueue.length)
+					} while(this.meshQueue.length && (screen === "loading" || win.performance.now() - tickStart < 8))
 					doneWork = true
 					debug("Meshes")
 				}
@@ -6489,7 +6635,7 @@ let textures = {
 
 			let dist = (settings.renderDistance) * 16
 			if (this.chunkGenQueue.length) {
-				this.chunkGenQueue.sort(sortChunks)
+				if (win.performance.now() - lastQueueSort > 400) { lastQueueSort = win.performance.now(); this.chunkGenQueue.sort(sortChunks) } // nie co klatkę
 				let chunk = this.chunkGenQueue[0]
 				dist = Math.min(dist, chunkDist(chunk))
 			}
@@ -6500,6 +6646,7 @@ let textures = {
 			}
 			gl.uniform3f(glCache.uPos, p.x, p.y, p.z)
 			gl.uniform1f(glCache.uDist, fogDist)
+			gl.uniform3f(glCache.uFog, sky[0], sky[1], sky[2])
 
 			let c = this.sortedChunks
 			gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE) // alfa obrazu zostaje 1
@@ -6815,6 +6962,742 @@ let textures = {
 
 	// Mouse sensitivity variable, used for the settings buttons and in the "mmoved" function
 	let mouseS = 300
+
+	// ===== NETHER (NETHER_PATCH_V1) =====
+	const OW_SKY = [0.33, 0.54, 0.72], NETHER_SKY = [0.2, 0.035, 0.03]
+	function homeWorld(w) { return w && w.parent || w } // świat nadrzędny (ekwipunek i tryb gry są wspólne dla obu wymiarów)
+	function applyDim() {
+		const s = world && world.dim ? NETHER_SKY : OW_SKY
+		sky[0] = s[0]; sky[1] = s[1]; sky[2] = s[2]
+		if (gl) gl.clearColor(sky[0], sky[1], sky[2], 1.0)
+	}
+	let netherNoiseFn = null, netherNoiseFor = null
+	function nNoise(x, y, z) { // szum 3D 0..1, osobny od jaskiń świata
+		if (!netherNoiseFn || netherNoiseFor !== worldSeed) { netherNoiseFn = openSimplexNoise((worldSeed | 0) + 4242); netherNoiseFor = worldSeed }
+		return netherNoiseFn(x, y, z)
+	}
+	function nHash(x, y, z) { // deterministyczna losowość 0..1 dla współrzędnych
+		let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1442695041) ^ Math.imul(worldSeed | 0, 1274126177)
+		h = Math.imul(h ^ (h >>> 13), 1274126177)
+		h ^= h >>> 16
+		return (h >>> 0) / 4294967296
+	}
+	const NETHER_H = 128
+	const NETHER_TH = 0.57
+	World.prototype.genNether = function(chunk) {
+		if (chunk.generated) return false
+		const X0 = chunk.x, Z0 = chunk.z, NY = 33
+		const S = new Float32Array(5 * 5 * NY)
+		for (let gx = 0; gx < 5; gx++) for (let gz = 0; gz < 5; gz++) for (let gy = 0; gy < NY; gy++) {
+			const wx = X0 + gx * 4, wz = Z0 + gz * 4, wy = gy * 4
+			const n = nNoise(wx * 0.02, wy * 0.035, wz * 0.02) * 0.72 + nNoise(wx * 0.07 + 50, wy * 0.1, wz * 0.07 + 50) * 0.28
+			let b = 0
+			if (wy < 34) b = (34 - wy) / 14
+			else if (wy > 94) b = (wy - 94) / 14
+			if (b > 1) b = 1
+			S[(gx * 5 + gz) * NY + gy] = n + b * 0.6
+		}
+		const NR = blockIds.netherrack
+		const blk = new Uint8Array(16 * NETHER_H * 16) // indeks (x * 16 + z) * 128 + y
+		for (let x = 0; x < 16; x++) {
+			const gx = x >> 2, fx = (x & 3) / 4
+			for (let z = 0; z < 16; z++) {
+				const gz = z >> 2, fz = (z & 3) / 4
+				const i00 = (gx * 5 + gz) * NY, i10 = ((gx + 1) * 5 + gz) * NY, i01 = (gx * 5 + gz + 1) * NY, i11 = ((gx + 1) * 5 + gz + 1) * NY
+				const base = (x * 16 + z) * NETHER_H
+				for (let y = 0; y < NETHER_H; y++) {
+					const gy = y >> 2, fy = (y & 3) / 4
+					const a = S[i00 + gy] + (S[i00 + gy + 1] - S[i00 + gy]) * fy
+					const b = S[i10 + gy] + (S[i10 + gy + 1] - S[i10 + gy]) * fy
+					const c = S[i01 + gy] + (S[i01 + gy + 1] - S[i01 + gy]) * fy
+					const d = S[i11 + gy] + (S[i11 + gy + 1] - S[i11 + gy]) * fy
+					const v = (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz
+					if (v > NETHER_TH) blk[base + y] = NR
+				}
+				// bedrock: podłoga i sufit
+				const wx = X0 + x, wz = Z0 + z
+				blk[base] = blockIds.bedrock
+				blk[base + NETHER_H - 1] = blockIds.bedrock
+				for (let y = 1; y <= 3; y++) if (nHash(wx, y, wz) < (4 - y) * 0.22) blk[base + y] = blockIds.bedrock
+				for (let y = NETHER_H - 4; y < NETHER_H - 1; y++) if (nHash(wx, y, wz) < (NETHER_H - 1 - y) * 0.22) blk[base + y] = blockIds.bedrock
+			}
+		}
+		for (let i = 0; i < 256; i++) { // jeziora lawy: puste miejsca poniżej poziomu 31
+			const base = i * NETHER_H
+			for (let y = 1; y <= 31; y++) if (!blk[base + y]) blk[base + y] = blockIds.lava
+		}
+		// ozdoby: piasek dusz, żwir, kwarc, jasnogłaz, blok brodawki
+		for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) {
+			const wx = X0 + x, wz = Z0 + z, base = (x * 16 + z) * NETHER_H
+			const soul = nNoise(wx * 0.06 + 300, 7, wz * 0.06 + 300)
+			const grav = nNoise(wx * 0.07 + 700, 13, wz * 0.07 + 700)
+			for (let y = 4; y < NETHER_H - 4; y++) {
+				if (blk[base + y] !== NR) continue
+				const up = blk[base + y + 1], down = blk[base + y - 1]
+				if (!up && y < 70) { // powierzchnia podłogi
+					if (soul > 0.64) { blk[base + y] = blockIds.soulSand; if (down === NR && soul > 0.7) blk[base + y - 1] = blockIds.soulSand; continue }
+					if (grav > 0.66) { blk[base + y] = blockIds.gravel; continue }
+					const r = nHash(wx, y, wz + 99)
+					if (r < 0.0016) { blk[base + y] = blockIds.netherWartBlock; continue }
+				}
+				if (!down && y > 60) { // spód sufitu / nawisu
+					if (nHash(wx, y, wz + 7) < 0.005) {
+						blk[base + y] = blockIds.glowstone
+						for (const dd of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+							const nx = x + dd[0], nz = z + dd[1]
+							if (nx < 0 || nx > 15 || nz < 0 || nz > 15) continue
+							const ni = (nx * 16 + nz) * NETHER_H + y
+							if (blk[ni] === NR && nHash(nx + X0, y, nz + Z0 + 5) < 0.6) blk[ni] = blockIds.glowstone
+						}
+						continue
+					}
+				}
+				if ((!up || !down) && nHash(wx, y, wz + 31) < 0.012) blk[base + y] = blockIds.netherQuartzOre
+			}
+		}
+		for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) {
+			const base = (x * 16 + z) * NETHER_H
+			let top = 0
+			for (let y = 0; y < NETHER_H; y++) {
+				const id = blk[base + y]
+				if (id) { chunk.setBlock(x, y, z, id); top = y }
+			}
+			chunk.tops[z * 16 + x] = top
+		}
+		chunk.generated = true
+		chunk.populated = true
+		chunk.caves = true
+		return true
+	}
+	const genChunkOverworld = World.prototype.genChunk
+	World.prototype.genChunk = function(chunk) { return this.dim ? this.genNether(chunk) : genChunkOverworld.call(this, chunk) }
+
+	// zapis zmian w Netherze (tak jak zmiany zwykłego świata, ale osobny napis)
+	World.prototype.getEditString = function() {
+		const parts = World.prototype.getSaveString.call(this).split(";")
+		return parts.slice(4).join(";") // bez nagłówka: nazwa, ziarno, gracz, wersja
+	}
+	World.prototype.loadEditString = function(str) {
+		this.loadFrom = []
+		if (!str) return
+		const data = str.split(";")
+		const pallete = data.shift().split(",").map(n => parseInt(n, 36))
+		for (let i = 0; data.length; i++) {
+			const blocks = data.shift().split(",")
+			if (blocks.length < 4) { i--; continue }
+			const e = { x: parseInt(blocks.shift(), 36), y: parseInt(blocks.shift(), 36), z: parseInt(blocks.shift(), 36), blocks: [] }
+			for (let j = 0; j < blocks.length; j++) {
+				const block = parseInt(blocks[j], 36)
+				e.blocks[block & 0xffffff] = pallete[block >> 12]
+			}
+			this.loadFrom.push(e)
+		}
+	}
+	function getNether(ow) {
+		if (!ow.nether) {
+			const sx = p.x, sy = p.y, sz = p.z, gc = generatedChunks, fd = fogDist
+			const n = new World() // konstruktor przestawia gracza na punkt odrodzenia - przywracamy
+			p.x = sx; p.y = sy; p.z = sz; generatedChunks = gc; fogDist = fd
+			n.dim = 1; n.parent = ow; n.noWater = true; n.hasLava = true; n.name = ow.name; n.id = ow.id
+			n.loadEditString(ow.netherSaved)
+			ow.nether = n
+		}
+		return ow.nether
+	}
+
+	// ----- portal -----
+	let portalBusy = false
+	const isAirish = b => b === 0 || (b & 0xff) === blockIds.fire
+	const isObs = b => (b & 0xff) === blockIds.obsidian
+	function portalFrame(w, x, y, z, axis) { // axis 0: ramka w płaszczyźnie X-Y, axis 1: w płaszczyźnie Z-Y
+		const cell = (u, v) => axis === 0 ? w.getBlock(u, v, z) : w.getBlock(x, v, u)
+		const U = axis === 0 ? x : z
+		let v = y, n = 0
+		while (isAirish(cell(U, v - 1)) && n++ < 22) v--
+		if (!isObs(cell(U, v - 1))) return null
+		let u0 = U, u1 = U
+		while (isAirish(cell(u0 - 1, v)) && U - u0 < 22) u0--
+		while (isAirish(cell(u1 + 1, v)) && u1 - U < 22) u1++
+		if (!isObs(cell(u0 - 1, v)) || !isObs(cell(u1 + 1, v))) return null
+		const wd = u1 - u0 + 1
+		if (wd < 2 || wd > 21) return null
+		let h = 0
+		while (h < 22 && isAirish(cell(u0, v + h))) h++
+		if (h < 3 || h > 21) return null
+		for (let i = u0; i <= u1; i++) {
+			if (!isObs(cell(i, v - 1)) || !isObs(cell(i, v + h))) return null
+			for (let j = 0; j < h; j++) if (!isAirish(cell(i, v + j))) return null
+		}
+		for (let j = 0; j < h; j++) if (!isObs(cell(u0 - 1, v + j)) || !isObs(cell(u1 + 1, v + j))) return null
+		return { u0, u1, v, h }
+	}
+	function tryLightPortal(x, y, z) { // (x, y, z) = puste pole, w które celowała zapalniczka
+		const w = world
+		if (!isAirish(w.getBlock(x, y, z))) return false
+		for (let axis = 0; axis < 2; axis++) {
+			const f = portalFrame(w, x, y, z, axis)
+			if (!f) continue
+			const state = blockIds.netherPortal | (axis ? 2 << 11 : 0)
+			for (let i = f.u0; i <= f.u1; i++) for (let j = 0; j < f.h; j++) {
+				w.setBlock(axis === 0 ? i : x, f.v + j, axis === 0 ? z : i, state)
+			}
+			return true
+		}
+		return false
+	}
+	function breakPortalAround(w, x, y, z) { // zniszczony obsydian / portal: cały portal gaśnie
+		const stack = []
+		for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+			if ((w.getBlock(x + d[0], y + d[1], z + d[2]) & 0xff) === blockIds.netherPortal) stack.push([x + d[0], y + d[1], z + d[2]])
+		}
+		portalBusy = true
+		try {
+			let n = 0
+			while (stack.length && n++ < 800) {
+				const c = stack.pop()
+				if ((w.getBlock(c[0], c[1], c[2]) & 0xff) !== blockIds.netherPortal) continue
+				w.setBlock(c[0], c[1], c[2], 0)
+				for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) stack.push([c[0] + d[0], c[1] + d[1], c[2] + d[2]])
+			}
+		} finally { portalBusy = false }
+	}
+	const setBlockPlain = World.prototype.setBlock
+	World.prototype.setBlock = function(x, y, z, id, lazy) {
+		if (this.dim && (id & 0xff) === blockIds.waterBlock) id = 0 // woda w Netherze wyparowuje
+		const old = portalBusy ? 0 : this.getBlock(x, y, z) & 0xff
+		setBlockPlain.call(this, x, y, z, id, lazy)
+		if (old && (old === blockIds.obsidian || old === blockIds.netherPortal) && (id & 0xff) !== old) breakPortalAround(this, x, y, z)
+		const nid = id & 0xff
+		if (nid === blockIds.waterBlock || nid === blockIds.lava) { // lawa styka się z wodą: źródło = obsydian, płynąca = bruk
+			const lvl = (id >> 8) & 15
+			for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+				const nx = x + d[0], ny = y + d[1], nz = z + d[2]
+				const ns = this.getBlock(nx, ny, nz)
+				const nb = ns & 0xff
+				if (nid === blockIds.waterBlock && nb === blockIds.lava) setBlockPlain.call(this, nx, ny, nz, ((ns >> 8) & 15) === 0 ? blockIds.obsidian : blockIds.cobblestone)
+				else if (nid === blockIds.lava && nb === blockIds.waterBlock) { setBlockPlain.call(this, x, y, z, lvl === 0 ? blockIds.obsidian : blockIds.cobblestone); break }
+			}
+		}
+		if (nid === blockIds.lava) this.hasLava = true
+		if (this.hasLava) this.queueLavaAround(x, y, z)
+	}
+
+	// ----- podróż -----
+	let pendingTravel = null
+	function chunkSafe(c) { const o = c & 15; return (c & ~15) + (o < 5 ? 5 : o > 10 ? 10 : o) } // portal ma się zmieścić w jednym chunku
+	function findPortalNear(w, cx, cz) {
+		let best = null, bd = 1e9
+		for (let dx = -16; dx <= 16; dx++) for (let dz = -16; dz <= 16; dz++) {
+			const d = dx * dx + dz * dz
+			if (d >= bd) continue
+			const x = cx + dx, z = cz + dz
+			for (let y = 1; y < 200; y++) {
+				const s = w.getBlock(x, y, z)
+				if ((s & 0xff) === blockIds.netherPortal) {
+					let yy = y
+					while ((w.getBlock(x, yy - 1, z) & 0xff) === blockIds.netherPortal) yy--
+					best = { x, y: yy, z }; bd = d
+					break
+				}
+			}
+		}
+		return best
+	}
+	function buildPortal(w, cx, cy, cz) { // cy = dolna komórka wnętrza; ramka 4x5 z platformą, jak w oryginale
+		const OB = blockIds.obsidian
+		portalBusy = true
+		try {
+			for (let x = cx - 2; x <= cx + 3; x++) for (let z = cz - 2; z <= cz + 2; z++) for (let y = cy - 1; y <= cy + 4; y++) {
+				const inX = x >= cx - 1 && x <= cx + 2
+				const frame = z === cz && inX && (y === cy - 1 || y === cy + 3 || ((x === cx - 1 || x === cx + 2) && y >= cy && y <= cy + 2))
+				const platform = y === cy - 1 && inX && z >= cz - 1 && z <= cz + 1
+				const id = frame || platform ? OB : 0
+				if (y === cy - 1 && !id) continue
+				if (w.getBlock(x, y, z) !== id) w.setBlock(x, y, z, id)
+			}
+		} finally { portalBusy = false }
+		for (let x = cx; x <= cx + 1; x++) for (let y = cy; y <= cy + 2; y++) w.setBlock(x, y, cz, blockIds.netherPortal)
+	}
+	function netherFloor(w, x, z) {
+		for (let y = 100; y > 30; y--) {
+			if (w.getBlock(x, y - 1, z) && (w.getBlock(x, y - 1, z) & 0xff) !== blockIds.lava && !isAirish(w.getBlock(x, y - 1, z)) && isAirish(w.getBlock(x, y, z)) && isAirish(w.getBlock(x, y + 1, z)) && isAirish(w.getBlock(x, y + 2, z))) return y
+		}
+		return 64
+	}
+	function surfaceY(w, x, z) {
+		for (let y = 200; y > 1; y--) {
+			const s = w.getBlock(x, y, z)
+			if (s && (s & 0xff) !== blockIds.waterBlock && !blockData[s].transparent) return y + 1
+		}
+		return 64
+	}
+	function finishTravel() { // wywoływane po wczytaniu chunków wokół celu
+		const t = pendingTravel
+		if (!t) return
+		pendingTravel = null
+		const w = world
+		let spot = findPortalNear(w, t.x, t.z)
+		if (!spot) {
+			const y = w.dim ? netherFloor(w, t.x, t.z) : surfaceY(w, t.x, t.z)
+			buildPortal(w, t.x, y, t.z)
+			spot = { x: t.x, y, z: t.z }
+		}
+		w.arrivedAt = { x: spot.x, z: spot.z, fx: t.fx, fz: t.fz } // skąd przybyliśmy: powrót trafia do tego samego portalu
+		p.x = spot.x; p.z = spot.z
+		p.y = spot.y - 0.5 + 0.05 + p.bottomH
+		p.velocity.set(0, 0, 0)
+		p.fallY = p.y
+		p.portalLock = true
+		p.portalT = 0
+		hitBox.pos = null
+		updateHUD = true
+	}
+	function travelPortal() {
+		const from = world, ow = homeWorld(from)
+		const px = Math.round(p.x), pz = Math.round(p.z)
+		let to, tx, tz
+		if (!from.dim) {
+			ow.exit = { x: p.x, y: p.y, z: p.z }
+			to = getNether(ow); tx = Math.floor(px / 8); tz = Math.floor(pz / 8)
+		} else {
+			to = ow; tx = px * 8; tz = pz * 8
+		}
+		const a = from.arrivedAt
+		if (a && Math.abs(px - a.x) <= 8 && Math.abs(pz - a.z) <= 8) pendingTravel = { x: a.fx, z: a.fz, fx: px, fz: pz }
+		else pendingTravel = { x: chunkSafe(tx), z: chunkSafe(tz), fx: px, fz: pz }
+		world = to
+		win.world = to
+		to.lastChunk = ","
+		fogDist = 16
+		p.x = pendingTravel.x; p.z = pendingTravel.z; p.y = 100
+		p.velocity.set(0, 0, 0)
+		p.portalT = 0
+		applyDim()
+		changeScene("loading") // wczytuje chunki wokół celu i sam wraca do gry (play -> finishTravel)
+	}
+	function portalUpdate() {
+		if (!world || screen !== "play" || p.dead || p.spectator) return
+		const x = Math.round(p.x), z = Math.round(p.z), feet = p.y - p.bottomH
+		const inside = (world.getBlock(x, Math.round(feet + 0.2), z) & 0xff) === blockIds.netherPortal || (world.getBlock(x, Math.round(p.y - 0.2), z) & 0xff) === blockIds.netherPortal
+		if (!inside) {
+			p.portalLock = false
+			if (p.portalT) { p.portalT = 0; updateHUD = true }
+			return
+		}
+		if (p.portalLock) return
+		const now = Date.now()
+		if (!p.portalT) p.portalStart = now
+		p.portalT = Math.max(0.001, (now - p.portalStart) / (survival ? 2500 : 400))
+		updateHUD = true
+		if (p.portalT >= 1) travelPortal()
+	}
+	function leaveNether() { // śmierć w Netherze: odradzamy się w zwykłym świecie
+		pendingTravel = null
+		if (!world.dim) return
+		world = homeWorld(world)
+		win.world = world
+		world.lastChunk = ","
+		fogDist = 16
+		applyDim()
+	}
+	function saveGame() { // zapis świata nadrzędnego razem ze zmianami w Netherze
+		const cur = world, ow = homeWorld(cur)
+		const sx = p.x, sy = p.y, sz = p.z
+		if (cur.dim && ow.exit) { p.x = ow.exit.x; p.y = ow.exit.y; p.z = ow.exit.z } // zapisany w Netherze = wracasz przy portalu
+		let code
+		try { code = ow.getSaveString() } finally { p.x = sx; p.y = sy; p.z = sz }
+		const rec = { id: ow.id, edited: Date.now(), name: ow.name, version: version, code: code }
+		const ns = ow.nether ? ow.nether.getEditString() : ow.netherSaved
+		if (ns) rec.nether = ns
+		saveToDB(ow.id, rec).then(() => ow.edited = Date.now()).catch(e => console.error(e))
+	}
+
+	// ===== PŁYNNA LAWA (LAVA_FLOW_V2) =====
+	const LAVA_REACH = 7 // jak daleko rozlewa się lawa (poziomy 1-7), tak jak woda
+	const LAVA_SLOPE = 4 // jak daleko lawa szuka spadku
+	const lavaTickMs = w => w.dim ? 500 : 1500 // Minecraft: 10 ticków w Netherze, 30 w zwykłym świecie
+	World.prototype.lavaAt = function(x, y, z) { // poziom lawy (0 = źródło, 1-7 płynąca, 8 spadająca) albo -1
+		const s = this.getBlock(x, y, z)
+		return (s & 0xff) === blockIds.lava ? (s >> 8) & 15 : -1
+	}
+	World.prototype.queueLava = function(x, y, z) {
+		if (this.lavaAt(x, y, z) < 0) return
+		if (!this.lavaQueue) this.lavaQueue = new Map()
+		this.lavaQueue.set(x + "," + y + "," + z, [x, y, z])
+	}
+	World.prototype.queueLavaAround = function(x, y, z) {
+		this.queueLava(x, y, z)
+		for (const d of FIRE_DIRS) this.queueLava(x + d[0], y + d[1], z + d[2])
+	}
+	World.prototype.isLavaHole = function(x, y, z) { // powietrze lub lawa: lawa może tam spłynąć
+		const s = this.getBlock(x, y, z)
+		return s === 0 || (s & 0xff) === blockIds.lava
+	}
+	World.prototype.lavaPassable = function(x, y, z) { // lawa może przez to przepłynąć (nie źródło)
+		const s = this.getBlock(x, y, z)
+		return s === 0 || ((s & 0xff) === blockIds.lava && ((s >> 8) & 15) !== 0)
+	}
+	World.prototype.lavaEmit = function(x, y, z) { // poziom, jaki ta komórka daje sąsiadom na boki (99 = nic)
+		const L = this.lavaAt(x, y, z)
+		if (L < 0) return 99
+		if (L === 0) return 1
+		if (this.isLavaHole(x, y - 1, z)) return 99 // lawa spada, nie rozlewa się
+		if (L === 8) return 1
+		return L < LAVA_REACH ? L + 1 : 99
+	}
+	World.prototype.lavaSlopeDist = function(x, y, z, step, from) {
+		let best = 1000
+		for (let i = 0; i < 4; i++) {
+			if (i === (from ^ 1)) continue
+			const nx = x + WATER_DIRS[i][0], nz = z + WATER_DIRS[i][1]
+			if (!this.lavaPassable(nx, y, nz)) continue
+			if (this.isLavaHole(nx, y - 1, nz)) return step
+			if (step < LAVA_SLOPE) {
+				const r = this.lavaSlopeDist(nx, y, nz, step + 1, i)
+				if (r < best) best = r
+			}
+		}
+		return best
+	}
+	World.prototype.lavaSpreadDirs = function(x, y, z) { // jeśli jest spadek w pobliżu, tylko ku niemu
+		const dist = [-1, -1, -1, -1]
+		let best = 1000
+		for (let i = 0; i < 4; i++) {
+			const nx = x + WATER_DIRS[i][0], nz = z + WATER_DIRS[i][1]
+			if (!this.lavaPassable(nx, y, nz)) continue
+			dist[i] = this.isLavaHole(nx, y - 1, nz) ? 0 : this.lavaSlopeDist(nx, y, nz, 1, i)
+			if (dist[i] < best) best = dist[i]
+		}
+		const out = []
+		for (let i = 0; i < 4; i++) if (dist[i] >= 0 && dist[i] === best) out.push(i)
+		return out
+	}
+	World.prototype.updateLava = function(x, y, z) {
+		const s = this.getBlock(x, y, z)
+		if ((s & 0xff) !== blockIds.lava) return
+		if (!this.canWriteWater(x, z)) { // chunk jeszcze niegotowy: później
+			const c = this.chunks[x >> 4] && this.chunks[x >> 4][z >> 4]
+			if (c) this.queueLava(x, y, z)
+			return
+		}
+		let L = (s >> 8) & 15
+		if (L !== 0) { // płynąca lawa musi być zasilana
+			let want = 99
+			if (this.lavaAt(x, y + 1, z) >= 0) want = 8
+			else for (const d of WATER_DIRS) {
+				const e = this.lavaEmit(x + d[0], y, z + d[1])
+				if (e < want) want = e
+			}
+			if (want === 99) { // brak zasilania: cofa się stopniowo
+				if (L === 7) { this.setBlock(x, y, z, 0); return }
+				want = L === 8 ? 7 : L + 1
+			}
+			if (want !== L) { this.setBlock(x, y, z, blockIds.lava | (want << 8)); L = want }
+		}
+		if (y > 1) { // w dół
+			const below = this.getBlock(x, y - 1, z)
+			if (below === 0) this.setBlock(x, y - 1, z, blockIds.lava | (8 << 8))
+			else if ((below & 0xff) === blockIds.lava) {
+				const bl = (below >> 8) & 15
+				if (bl > 0 && bl < 8) this.setBlock(x, y - 1, z, blockIds.lava | (8 << 8))
+			} else if ((below & 0xff) === blockIds.waterBlock) this.setBlock(x, y - 1, z, blockIds.stone) // lawa spadająca na wodę = kamień
+		}
+		const emit = this.lavaEmit(x, y, z) // na boki
+		if (emit <= LAVA_REACH) {
+			for (const i of this.lavaSpreadDirs(x, y, z)) {
+				const nx = x + WATER_DIRS[i][0], nz = z + WATER_DIRS[i][1]
+				if (!this.canWriteWater(nx, nz)) continue
+				const ns = this.getBlock(nx, y, nz)
+				if (ns === 0) this.setBlock(nx, y, nz, blockIds.lava | (emit << 8))
+				else if ((ns & 0xff) === blockIds.lava) {
+					const nl = (ns >> 8) & 15
+					if (nl > emit && nl !== 8) this.setBlock(nx, y, nz, blockIds.lava | (emit << 8))
+				}
+			}
+		}
+	}
+	World.prototype.lavaTick = function() {
+		if (!this.lavaQueue || !this.lavaQueue.size) return
+		const now = Date.now()
+		if (now < (this.nextLavaTick || 0)) return
+		this.nextLavaTick = now + lavaTickMs(this)
+		const batch = []
+		for (const [key, c] of this.lavaQueue) {
+			batch.push(c)
+			this.lavaQueue.delete(key)
+			if (batch.length >= 100) break
+		}
+		for (const c of batch) this.updateLava(c[0], c[1], c[2])
+	}
+	// kontakt gracza z lawą liczony według wysokości powierzchni
+	function lavaTopAt(x, cy, z) {
+		const s = world.getBlock(x, cy, z)
+		if ((s & 0xff) !== blockIds.lava) return null
+		if ((world.getBlock(x, cy + 1, z) & 0xff) === blockIds.lava) return cy + 0.5
+		return cy - 0.5 + WATER_H[(s >> 8) & 15] / 16
+	}
+	function lavaContact() { // ciało gracza dotyka lawy
+		const x = Math.round(p.x), z = Math.round(p.z), feet = p.y - p.bottomH
+		for (let cy = Math.round(feet - 0.4); cy <= Math.round(feet + 1.7); cy++) {
+			const top = lavaTopAt(x, cy, z)
+			if (top !== null && feet < top && feet + 1.8 > cy - 0.5) return true
+		}
+		return false
+	}
+	function lavaEyeIn() { // oczy pod powierzchnią lawy
+		const top = lavaTopAt(Math.round(p.x), Math.round(p.y), Math.round(p.z))
+		return top !== null && p.y < top
+	}
+
+	// ===== MOBY NETHERU (NETHER_MOBS_V1): zombie pigman i ghast =====
+	const NM_MOBILE = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches)
+	const NM_PIG_CAP = NM_MOBILE ? 4 : 6       // najwyżej tylu pigmenów naraz
+	const NM_GHAST_CAP = 1                     // najwyżej jeden ghast naraz
+	const NM_GHAST_COOLDOWN = 60000           // po pojawieniu się ghasta następny nie wcześniej niż po minucie
+	const NM_GRACE = 30000                     // po wejściu do Netheru przez 30 s nic się nie pojawia
+	const NM_W_PIG = 100, NM_W_GHAST = 50      // wagi pojawiania się jak w Minecrafcie (Nether do 1.15): pigman 100, ghast 50 (czyli 2:1)
+	const NM_SPAWN_MIN = 24, NM_SPAWN_MAX = 44 // pojawiają się w tej odległości od gracza (jak w MC: nie bliżej niż 24)
+	const PIGMAN_ANGER_MS = 20000              // gniew trwa 20-40 s i odnawia się z każdym uderzeniem
+	const PIGMAN_ANGER_RANGE = 32              // uderzony pigman wzywa pobliskich w promieniu 32 bloków
+	const PIGMAN_DAMAGE = 5                    // 2,5 serca (jak w MC na normalnym)
+	const GHAST_RANGE = 64, GHAST_CHARGE = 1000, GHAST_COOLDOWN = 2000 // zasięg, ładowanie (1 s) i przerwa (łącznie strzał co 3 s)
+	const FB_SPEED = 0.4, FB_R = 1.2           // prędkość kuli (na ramkę 33 ms) i moc wybuchu
+	let explCause = null
+	MOB_TYPES.pigman = {
+		hw: 0.25, h: 1.9, hp: 20, speed: 0.035, hostile: true, neutral: true, fireImmune: true, dmg: PIGMAN_DAMAGE, cause: "pigman",
+		skin: "pigmanSkin", face: "pigmanFace",
+		parts: [
+			[-0.25, 0, -0.12, 0, 0.7, 0.12, 0, 1],      // lewa noga
+			[0, 0, -0.12, 0.25, 0.7, 0.12, 0, -1],      // prawa noga
+			[-0.25, 0.7, -0.14, 0.25, 1.4, 0.14, 0, 0], // tułów
+			[-0.25, 1.4, -0.25, 0.25, 1.9, 0.25, 1, 0], // głowa (z pyskiem)
+			[-0.5, 1.12, -0.1, -0.25, 1.37, 0.65, 0, 0], // lewa ręka
+			[0.25, 1.12, -0.1, 0.5, 1.37, 0.65, 0, 0],  // prawa ręka
+			[0.31, 1.0, 0.5, 0.44, 1.75, 0.6, 0, 0, "goldBlock"] // złoty miecz w prawej ręce
+		]
+	}
+	MOB_TYPES.ghast = (() => {
+		const parts = [[-2, 0, -2, 2, 4, 2, 1, 0]] // ciało 4x4x4 (z twarzą na przodzie)
+		const xs = [-1.2, 0, 1.2], len = [1.1, 1.7, 1.3, 1.8, 1.0, 1.5, 1.2, 1.9, 1.4]
+		for (let i = 0; i < 9; i++) { // 9 macek zwisających pod ciałem (poruszają się)
+			const cx = xs[i % 3], cz = xs[(i / 3) | 0]
+			parts.push([cx - 0.3, -len[i], cz - 0.3, cx + 0.3, 0.05, cz + 0.3, 0, i % 2 ? 1 : -1])
+		}
+		return { hw: 2, h: 4, hp: 10, speed: 0, hostile: true, ghast: true, fireImmune: true, skin: "ghastSkin", face: "ghastFace", face2: "ghastShootFace", parts: parts }
+	})()
+	const FIREBALL_T = { skin: "fireballTex", face: "fireballTex", parts: [[-0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0, 0]] }
+
+	// ----- pigmeny: uderzenie jednego wzywa wszystkie pobliskie -----
+	function angerPigmen(src) {
+		const now = Date.now()
+		for (const m of world.mobs) {
+			if (m.type !== "pigman" || m.dying !== undefined) continue
+			if (m === src || Math.hypot(m.x - src.x, m.z - src.z) < PIGMAN_ANGER_RANGE) {
+				m.anger = now + PIGMAN_ANGER_MS + Math.random() * PIGMAN_ANGER_MS
+				m.panic = 0
+			}
+		}
+	}
+
+	// ----- ghast: lot, celowanie, kule ognia -----
+	function ghastVol(x, y, z, strict) { // czy 5x4x5 bloków wokół jest wolne (ciało ghasta ma 4x4x4)
+		const x0 = Math.round(x - 1.9), x1 = Math.round(x + 1.9), y0 = Math.round(y + 0.1), y1 = Math.round(y + 3.9), z0 = Math.round(z - 1.9), z1 = Math.round(z + 1.9)
+		if (y0 < 2 || y1 > NETHER_H - 3) return false
+		if (!loadedAt(x0, z0) || !loadedAt(x1, z0) || !loadedAt(x0, z1) || !loadedAt(x1, z1)) return false
+		for (let ix = x0; ix <= x1; ix++) for (let iy = y0; iy <= y1; iy++) for (let iz = z0; iz <= z1; iz++) {
+			if (strict ? world.getBlock(ix, iy, iz) !== 0 : mobSolid(ix, iy, iz)) return false
+		}
+		return true
+	}
+	function ghastFree(m, x, y, z, now) { // to samo, ale z pamięcią (objętość zmienia się dopiero po przejściu do nowej komórki)
+		const key = Math.round(x - 1.9) + "," + Math.round(x + 1.9) + "," + Math.round(y + 0.1) + "," + Math.round(y + 3.9) + "," + Math.round(z - 1.9) + "," + Math.round(z + 1.9)
+		if (m.gKey === key && now < m.gKeyT) return m.gOk
+		m.gKey = key; m.gKeyT = now + 400; m.gOk = ghastVol(x, y, z, false)
+		return m.gOk
+	}
+	function ghastShoot(m) {
+		const sx = m.x + Math.sin(m.yaw) * 2.2, sy = m.y + 2, sz = m.z + Math.cos(m.yaw) * 2.2
+		const dx = p.x - sx, dy = (p.y - 0.8) - sy, dz = p.z - sz
+		const l = Math.hypot(dx, dy, dz) || 1
+		const A = world.arrows || (world.arrows = [])
+		if (A.length >= 40) { const k = A.findIndex(a => !a.fb); A.splice(k < 0 ? 0 : k, 1) }
+		A.push({ type: "fireball", fb: true, t: FIREBALL_T, x: sx, y: sy, z: sz, vx: dx / l * FB_SPEED, vy: dy / l * FB_SPEED, vz: dz / l * FB_SPEED,
+			life: 15000, yaw: 0, hurt: 0, fuse: 0, anim: 0, amp: 0, pl: false, owner: m })
+	}
+	function ghastTick(m, dt, now) {
+		m.amp = 1
+		m.anim += 0.09 * dt
+		// wybór celu lotu co kilka sekund
+		if (now > (m.gtT || 0) || (m.gt && Math.hypot(m.gt[0] - m.x, m.gt[1] - m.y, m.gt[2] - m.z) < 1.5)) {
+			m.gt = null
+			for (let k = 0; k < 6; k++) {
+				const tx = m.x + (Math.random() - 0.5) * 40, tz = m.z + (Math.random() - 0.5) * 40
+				const ty = Math.min(NETHER_H - 14, Math.max(36, m.y + (Math.random() - 0.5) * 20))
+				if (ghastVol(tx, ty, tz, false)) { m.gt = [tx, ty, tz]; break }
+			}
+			m.gtT = now + (m.gt ? 4000 + Math.random() * 4000 : 700)
+		}
+		if (m.gt) {
+			const dx = m.gt[0] - m.x, dy = m.gt[1] - m.y, dz = m.gt[2] - m.z, d = Math.hypot(dx, dy, dz) || 1
+			const sp = 0.05 * dt
+			const nx = m.x + dx / d * sp, ny = m.y + dy / d * sp, nz = m.z + dz / d * sp
+			if (!ghastFree(m, m.x, m.y, m.z, now) || ghastFree(m, nx, ny, nz, now)) { m.x = nx; m.y = ny; m.z = nz }
+			else { m.gt = null; m.gtT = 0 }
+		}
+		// cel: gracz (tylko w survivalu, w zasięgu 64 i bez bloku na drodze)
+		const pdx = p.x - m.x, pdy = (p.y - 0.5) - (m.y + 2), pdz = p.z - m.z, pd = Math.hypot(pdx, pdy, pdz)
+		let aim = null
+		if (survival && !p.dead && !p.spectator && pd < GHAST_RANGE && mobSees(m.x, m.y + 2, m.z, p.x, p.y - 0.3, p.z)) aim = Math.atan2(pdx, pdz)
+		if (aim !== null) {
+			m.target = aim
+			m.atkT = (m.atkT || 0) + dt * 33
+			m.charging = m.atkT >= GHAST_CHARGE / 2 // w połowie ładowania otwiera oczy i paszczę
+			if (m.atkT >= GHAST_CHARGE) { ghastShoot(m); m.atkT = -GHAST_COOLDOWN; m.charging = false }
+		} else {
+			if (m.atkT > 0) m.atkT = Math.max(0, m.atkT - dt * 33)
+			m.charging = false
+			if (m.gt) m.target = Math.atan2(m.gt[0] - m.x, m.gt[2] - m.z)
+		}
+		let diff = m.target - m.yaw
+		diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+		m.yaw += diff * Math.min(1, 0.1 * dt)
+	}
+
+	// ----- kule ognia: lot, odbijanie, wybuch -----
+	function hitFireball() { // uderzenie w kulę na celowniku odbija ją w kierunku patrzenia
+		const A = world.arrows
+		if (!A || !A.length || p.spectator) return false
+		const d = p.direction, l = Math.hypot(d.x, d.y, d.z) || 1, dx = d.x / l, dy = d.y / l, dz = d.z / l
+		let best = null, bt = Math.min(4.5, hitBox.pos ? hitBox.closest : 1e9)
+		for (const a of A) {
+			if (!a.fb || a.pl) continue
+			const ox = a.x - p.x, oy = a.y - p.y, oz = a.z - p.z
+			const t = ox * dx + oy * dy + oz * dz
+			if (t < 0 || t > bt) continue
+			const qx = ox - dx * t, qy = oy - dy * t, qz = oz - dz * t
+			if (qx * qx + qy * qy + qz * qz < 1.2) { best = a; bt = t }
+		}
+		if (!best) return false
+		best.pl = true // od teraz kula jest "gracza": rani moby (ghasta zabija jednym trafieniem), nie gracza
+		best.owner = null
+		best.vx = dx * FB_SPEED * 1.3; best.vy = dy * FB_SPEED * 1.3; best.vz = dz * FB_SPEED * 1.3
+		best.life = 15000
+		p.lastAttack = Date.now()
+		p.lastBreak = Date.now()
+		return true
+	}
+	function fireballBoom(a) {
+		explCause = "fireball"
+		try { explodeAt(a.x, a.y, a.z, FB_R) } finally { explCause = null }
+		let n = 0 // kula podpala okolicę (w Netherze ogień na netherracku nie gaśnie)
+		for (let k = 0; k < 8 && n < 3; k++) {
+			const fx = Math.round(a.x + (Math.random() - 0.5) * 4), fy = Math.round(a.y + (Math.random() - 0.5) * 3), fz = Math.round(a.z + (Math.random() - 0.5) * 4)
+			if (!loadedAt(fx, fz)) continue
+			if (world.getBlock(fx, fy, fz) === 0 && mobSolid(fx, fy - 1, fz) && Math.random() < 0.5) { world.setBlock(fx, fy, fz, blockIds.fire); n++ }
+		}
+	}
+	function tickFireballs(dt) {
+		const A = world.arrows
+		if (!A || !A.length) return
+		for (let i = A.length - 1; i >= 0; i--) {
+			const a = A[i]
+			if (!a.fb) continue
+			a.life -= dt * 33
+			a.yaw += 0.2 * dt
+			let boom = false, rm = a.life <= 0, hitG = null
+			const n = Math.max(1, Math.ceil(Math.hypot(a.vx, a.vy, a.vz) * dt / 0.3)), h = dt / n
+			for (let s = 0; s < n && !boom && !rm; s++) {
+				a.x += a.vx * h; a.y += a.vy * h; a.z += a.vz * h
+				const bx = Math.round(a.x), by = Math.round(a.y), bz = Math.round(a.z)
+				if (a.y < 0 || a.y > NETHER_H + 20 || !loadedAt(bx, bz)) { rm = true; break }
+				if (mobSolid(bx, by, bz)) { boom = true; break }
+				if (!a.pl && survival && !p.dead && !p.spectator && Math.abs(a.x - p.x) < 0.8 && Math.abs(a.z - p.z) < 0.8
+					&& a.y > p.y - p.bottomH - 0.5 && a.y < p.y + p.topH + 0.5) { boom = true; break }
+				for (const m of world.mobs) {
+					if (m.dying !== undefined || m === a.owner) continue
+					if (m.type === "ghast" && !a.pl) continue // ghasty nie trafiają się nawzajem
+					if (Math.abs(a.x - m.x) < m.t.hw + 0.5 && Math.abs(a.z - m.z) < m.t.hw + 0.5 && a.y > m.y - 0.5 && a.y < m.y + m.t.h + 0.5) {
+						boom = true
+						if (m.type === "ghast") hitG = m
+						break
+					}
+				}
+			}
+			if (boom || rm) A.splice(i, 1)
+			if (boom) {
+				fireballBoom(a)
+				if (hitG && hitG.dying === undefined) { hitG.hp = 0; dropMobLoot(hitG); killMob(hitG) } // odbita kula zabija ghasta
+			}
+		}
+	}
+
+	// ----- pojawianie się w Netherze -----
+	function nmFloorAt(x, z, y0) { // indeks bloku podłogi, na której zmieści się mob (2 wolne komórki nad nią), albo null
+		let y = y0
+		for (let k = 0; k < 24 && world.getBlock(x, y, z); k++) y++ // wyjdź z litej skały
+		for (let k = 0; k < 50; k++, y--) {
+			if (y < 33) return null // poniżej poziomu lawy
+			if (!world.getBlock(x, y, z) && !world.getBlock(x, y + 1, z) && mobSolid(x, y - 1, z) && (world.getBlock(x, y - 1, z) & 0xff) !== blockIds.lava) return y - 1
+		}
+		return null
+	}
+	function trySpawnPigPack(room) {
+		const ang = Math.random() * Math.PI * 2, dist = NM_SPAWN_MIN + Math.random() * (NM_SPAWN_MAX - NM_SPAWN_MIN)
+		const sx = Math.round(p.x + Math.cos(ang) * dist), sz = Math.round(p.z + Math.sin(ang) * dist)
+		if (!loadedAt(sx, sz)) return false
+		const fy = nmFloorAt(sx, sz, 36 + (Math.random() * 64 | 0))
+		if (fy === null) return false
+		const n = Math.min(room, 2 + (Math.random() * 3 | 0)) // grupa 2-4
+		let made = 0
+		for (let i = 0; i < n && world.mobs.length < MOB_HARD_CAP; i++) {
+			const ox = sx + (i ? Math.round((Math.random() - 0.5) * 4) : 0), oz = sz + (i ? Math.round((Math.random() - 0.5) * 4) : 0)
+			if (!loadedAt(ox, oz)) continue
+			const f = nmFloorAt(ox, oz, fy + 1)
+			if (f === null || Math.abs(f - fy) > 3) continue
+			spawnMob("pigman", ox, f + 0.5, oz)
+			made++
+		}
+		return made > 0
+	}
+	function trySpawnGhast() { // ghast pojawia się tylko tam, gdzie ma miejsce: wolne 5x4x5 bloków
+		for (let k = 0; k < 8; k++) {
+			const ang = Math.random() * Math.PI * 2, dist = 32 + Math.random() * 16
+			const cx = Math.round(p.x + Math.cos(ang) * dist), cz = Math.round(p.z + Math.sin(ang) * dist), cy = 40 + (Math.random() * 62 | 0)
+			if (!ghastVol(cx, cy - 0.5, cz, true)) continue
+			spawnMob("ghast", cx, cy - 0.5, cz)
+			return true
+		}
+		return false
+	}
+	function netherSpawnTick() { // co 2,5 s; wagi 100:50 jak w Minecrafcie, każda próba może się nie udać (np. za ciasno dla ghasta)
+		const now = Date.now()
+		if (screen !== "play" || pendingTravel) { world.nmLast = 0; return } // wczytywanie/pauza: odliczanie spokoju zaczyna się dopiero w grze
+		if (!world.nmLast || now - world.nmLast > 8000) world.nmGraceUntil = now + NM_GRACE // świeżo po wejściu do Netheru: chwila spokoju
+		world.nmLast = now
+		if (now < world.nmGraceUntil || world.mobs.length >= MOB_HARD_CAP) return
+		let np = 0, ng = 0
+		for (const m of world.mobs) { if (m.dying !== undefined) continue; if (m.type === "pigman") np++; else if (m.type === "ghast") ng++ }
+		if (Math.random() * (NM_W_PIG + NM_W_GHAST) < NM_W_PIG) { if (np < NM_PIG_CAP && Math.random() < 0.5) trySpawnPigPack(NM_PIG_CAP - np) }
+		else if (ng < NM_GHAST_CAP && now > (world.nmGhastAt || 0) && Math.random() < 0.25 && trySpawnGhast()) world.nmGhastAt = now + NM_GHAST_COOLDOWN
+	}
+	// AUTO-JAKOŚĆ: stały niski FPS = zmniejsz zasięg renderowania (nigdy nie zwiększa sam)
+	let aqLast = 0, aqLow = 0, aqSince = 0
+	function autoQuality() {
+		const now = win.performance.now()
+		if (!aqSince) aqSince = now
+		if (now - aqLast < 500) return
+		aqLast = now
+		if (now - aqSince < 8000) { aqLow = 0; return } // pierwsze sekundy po starcie nie liczą się
+		if (analytics.fps > 0 && analytics.fps < 22) aqLow++
+		else aqLow = 0
+		if (aqLow >= 6 && settings.renderDistance > 3) {
+			settings.renderDistance--
+			world.lastChunk = ","
+			aqLow = 0
+			aqSince = now
+			console.log("Auto-jakość: zasięg renderowania", settings.renderDistance)
+		}
+	}
 
 	class Slider {
 		constructor(x, y, w, h, scenes, label, min, max, settingName, callback) {
@@ -7134,6 +8017,7 @@ let textures = {
 				try {
 					world.loadSave(code)
 					world.id = world.id || Date.now()
+					world.netherSaved = (selectedWorld && worlds[selectedWorld] && worlds[selectedWorld].nether) || null
 				}
 				catch(e) {
 					alert("Unable to load save")
@@ -7401,6 +8285,14 @@ let textures = {
 			ctx.fillRect(0, 0, width, height)
 		}
 
+		if (p.lavaView) { // pomarańczowy ekran w lawie
+			ctx.fillStyle = "rgba(255, 100, 0, 0.8)"
+			ctx.fillRect(0, 0, width, height)
+		}
+		if (p.portalT > 0) { // fioletowa mgiełka w portalu
+			ctx.fillStyle = "rgba(120, 40, 200, " + Math.min(0.65, p.portalT * 0.8) + ")"
+			ctx.fillRect(0, 0, width, height)
+		}
 		if (survival) survivalOverlay()
 		hotbar()
 		if (survival) survivalBars()
@@ -7487,7 +8379,7 @@ let textures = {
 	]
 	function invCatOf(i) {
 		const d = blockData[i], n = d.name
-		if (d.toolType || n === "lighter" || n === "bucket" || n === "waterBucket") return "tools"
+		if (d.toolType || n === "lighter" || n === "bucket" || n === "waterBucket" || n === "lavaBucket") return "tools"
 		if (/Egg$/.test(n)) return "eggs"
 		if (d.item) return "mats"
 		if (/Ore$/.test(n) || /^(coal|iron|gold|diamond|redstone|lapis|emerald)Block$/.test(n)) return "ores"
@@ -7747,6 +8639,8 @@ let textures = {
 	}
 	function dropMobLoot(m) { // zabity w survivalu: świnia -> wieprzowina, krowa -> wołowina
 		if (!survival) return
+		if (m.type === "pigman") { if (Math.random() < 0.12) giveItem(blockIds.goldIngot); return }
+		if (m.type === "ghast") { for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.gunpowder); return }
 		if (m.type === "creeper") { for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.gunpowder); return } // 0-2 prochu
 		if (m.type === "sheep") { // 1-2 baraniny, wełna tylko gdy nie była strzyżona
 			for (let n = 1 + (Math.random() < 0.5 ? 1 : 0); n > 0; n--) giveItem(blockIds.rawMutton)
@@ -8359,7 +9253,7 @@ let textures = {
 		netherQuartzOre: ["Ruda kwarcu", "Nether Quartz Ore"], coalBlock: ["Blok węgla", "Block of Coal"], ironBlock: ["Blok żelaza", "Block of Iron"],
 		goldBlock: ["Blok złota", "Block of Gold"], diamondBlock: ["Blok diamentu", "Block of Diamond"], redstoneBlock: ["Blok czerwonego kamienia", "Block of Redstone"],
 		lapisBlock: ["Blok lapis-lazuli", "Block of Lapis Lazuli"], emeraldBlock: ["Blok szmaragdu", "Block of Emerald"],
-		bookshelf: ["Regał z książkami", "Bookshelf"], netherrack: ["Netherrack", "Netherrack"], soulSand: ["Piasek dusz", "Soul Sand"],
+		bookshelf: ["Regał z książkami", "Bookshelf"], netherrack: ["Netherrack", "Netherrack"], soulSand: ["Piasek dusz", "Soul Sand"], netherPortal: ["Portal do Netheru", "Nether Portal"], obsidian: ["Obsydian", "Obsidian"],
 		glowstone: ["Jasnogłaz", "Glowstone"], netherWartBlock: ["Blok brodawki Netheru", "Nether Wart Block"], netherBricks: ["Cegły Netheru", "Nether Bricks"],
 		redNetherBricks: ["Czerwone cegły Netheru", "Red Nether Bricks"], quartzBlock: ["Blok kwarcu", "Block of Quartz"], quartzPillar: ["Filar kwarcu", "Quartz Pillar"],
 		chiseledQuartzBlock: ["Rzeźbiony blok kwarcu", "Chiseled Quartz Block"], smoothStone: ["Gładki kamień", "Smooth Stone"],
@@ -8377,9 +9271,9 @@ let textures = {
 		emerald: ["Szmaragd", "Emerald"], netherQuartz: ["Kwarc Netheru", "Nether Quartz"], furnace: ["Piec", "Furnace"], furnaceOn: ["Piec", "Furnace"],
 		tnt: ["TNT", "TNT"], gunpowder: ["Proch", "Gunpowder"], creeperEgg: ["Jajo przywołujące creepera", "Creeper Spawn Egg"],
 		sheepEgg: ["Jajo przywołujące owcę", "Sheep Spawn Egg"], chickenEgg: ["Jajo przywołujące kurczaka", "Chicken Spawn Egg"],
-		spiderEgg: ["Jajo przywołujące pająka", "Spider Spawn Egg"], skeletonEgg: ["Jajo przywołujące szkieleta", "Skeleton Spawn Egg"],
+		spiderEgg: ["Jajo przywołujące pająka", "Spider Spawn Egg"], skeletonEgg: ["Jajo przywołujące szkieleta", "Skeleton Spawn Egg"], pigmanEgg: ["Jajo przywołujące zombie pigmana", "Zombie Pigman Spawn Egg"], ghastEgg: ["Jajo przywołujące ghasta", "Ghast Spawn Egg"],
 		feather: ["Pióro", "Feather"], string: ["Nić", "String"], bone: ["Kość", "Bone"],
-		arrowItem: ["Strzała", "Arrow"], bucket: ["Wiadro", "Bucket"], waterBucket: ["Wiadro z wodą", "Water Bucket"]
+		arrowItem: ["Strzała", "Arrow"], bucket: ["Wiadro", "Bucket"], waterBucket: ["Wiadro z wodą", "Water Bucket"], lavaBucket: ["Wiadro z lawą", "Lava Bucket"]
 	}
 	function itemLabel(id) { // czytelna nazwa bloku albo przedmiotu w języku gry
 		const d = blockData[id], n = d && d.name, en = currentLanguage === "English"
@@ -8931,7 +9825,7 @@ let textures = {
 			canv.style.left = "0px"
 			canv.style.width = window.innerWidth + "px"
 			canv.style.height = window.innerHeight + "px"
-			gl = canv.getContext("webgl", { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false })
+			gl = canv.getContext("webgl", { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false, powerPreference: "high-performance" })
 			let ext = gl.getExtension('OES_element_index_uint')
 			if (!ext) {
 				alert("Please use a supported browser, or update your current browser.")
@@ -8964,12 +9858,14 @@ let textures = {
 		glCache.uSampler = gl.getUniformLocation(program3D, "uSampler")
 		glCache.uPos = gl.getUniformLocation(program3D, "uPos")
 		glCache.uDist = gl.getUniformLocation(program3D, "uDist")
+		glCache.uFog = gl.getUniformLocation(program3D, "uFog")
 		glCache.uHurt = gl.getUniformLocation(program3D, "uHurt")
 		glCache.aShadow = gl.getAttribLocation(program3D, "aShadow")
 		glCache.aTexture = gl.getAttribLocation(program3D, "aTexture")
 		glCache.aVertex = gl.getAttribLocation(program3D, "aVertex")
 
 		gl.uniform1f(glCache.uDist, 1000)
+		gl.uniform3f(glCache.uFog, 0.33, 0.54, 0.72)
 
 		//Send the block textures to the GPU
 		initTextures()
@@ -9514,6 +10410,8 @@ let textures = {
 			safeMediumPhysics()
 			resolveContactsAndUpdatePosition()
 			try { survivalUpdate() } catch (e) { console.error("survival:", e) }
+			try { portalUpdate() } catch (e) { console.error("portal:", e) }
+			autoQuality()
 			if (screen !== "play") return // gracz właśnie zginął
 
 			if (p.bowDraw) updateHUD = true

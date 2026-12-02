@@ -269,6 +269,8 @@ details textarea { margin: 8px 0; height: 110px; font-family: var(--font-mono); 
           <option value="chicken">Kurczak</option>
           <option value="spider">Pająk</option>
           <option value="skeleton">Szkielet</option>
+          <option value="pigman">Zombie pigman</option>
+          <option value="ghast">Ghast</option>
         </select>
       </div>
       <div class="checks" id="flagChecks">
@@ -373,7 +375,9 @@ var MOB_MODELS = {
   chicken: [[-0.14,0.26,-0.22,0.14,0.52,0.18,0,0],[-0.09,0.46,0.14,0.09,0.72,0.30,1,0],[-0.19,0.30,-0.14,-0.14,0.50,0.10,0,0],[0.14,0.30,-0.14,0.19,0.50,0.10,0,0],[-0.04,0.42,-0.30,0.04,0.58,-0.22,0,0],[-0.10,0,-0.04,-0.04,0.26,0.02,0,1],[0.04,0,-0.04,0.10,0.26,0.02,0,-1]],
   spider: [[-0.28,0.28,-0.85,0.28,0.72,-0.2,0,0],[-0.2,0.30,-0.25,0.2,0.62,0.15,0,0],[-0.2,0.32,0.15,0.2,0.68,0.55,1,0],[0.2,0.28,0.06,0.9,0.36,0.14,0,1],[0.86,0,0.06,0.94,0.36,0.14,0,1],[0.2,0.28,-0.06,0.9,0.36,0.02,0,-1],[0.86,0,-0.06,0.94,0.36,0.02,0,-1],[0.2,0.28,-0.18,0.9,0.36,-0.10,0,1],[0.86,0,-0.18,0.94,0.36,-0.10,0,1],[0.2,0.28,-0.30,0.9,0.36,-0.22,0,-1],[0.86,0,-0.30,0.94,0.36,-0.22,0,-1],[-0.9,0.28,0.06,-0.2,0.36,0.14,0,-1],[-0.94,0,0.06,-0.86,0.36,0.14,0,-1],[-0.9,0.28,-0.06,-0.2,0.36,0.02,0,1],[-0.94,0,-0.06,-0.86,0.36,0.02,0,1],[-0.9,0.28,-0.18,-0.2,0.36,-0.10,0,-1],[-0.94,0,-0.18,-0.86,0.36,-0.10,0,-1],[-0.9,0.28,-0.30,-0.2,0.36,-0.22,0,1],[-0.94,0,-0.30,-0.86,0.36,-0.22,0,1]],
   skeleton: [[-0.19,0,-0.06,-0.05,0.7,0.06,0,1],[0.05,0,-0.06,0.19,0.7,0.06,0,-1],[-0.22,0.7,-0.1,0.22,1.4,0.1,0,0],[-0.25,1.4,-0.25,0.25,1.9,0.25,1,0],[-0.33,1.15,-0.05,-0.22,1.3,0.6,0,0],[0.22,1.15,-0.05,0.33,1.3,0.6,0,0]],
-  cow: [[-0.34,0.55,-0.62,0.34,1.05,0.34,0,0],[-0.24,0.90,0.34,0.24,1.38,0.74,1,0],[-0.32,0,-0.58,-0.12,0.55,-0.36,0,1],[0.12,0,-0.58,0.32,0.55,-0.36,0,-1],[-0.32,0,0.06,-0.12,0.55,0.28,0,-1],[0.12,0,0.06,0.32,0.55,0.28,0,1]]
+  cow: [[-0.34,0.55,-0.62,0.34,1.05,0.34,0,0],[-0.24,0.90,0.34,0.24,1.38,0.74,1,0],[-0.32,0,-0.58,-0.12,0.55,-0.36,0,1],[0.12,0,-0.58,0.32,0.55,-0.36,0,-1],[-0.32,0,0.06,-0.12,0.55,0.28,0,-1],[0.12,0,0.06,0.32,0.55,0.28,0,1]],
+  pigman: [[-0.25,0,-0.12,0,0.7,0.12,0,1],[0,0,-0.12,0.25,0.7,0.12,0,-1],[-0.25,0.7,-0.14,0.25,1.4,0.14,0,0],[-0.25,1.4,-0.25,0.25,1.9,0.25,1,0],[-0.5,1.12,-0.1,-0.25,1.37,0.65,0,0],[0.25,1.12,-0.1,0.5,1.37,0.65,0,0]],
+  ghast: [[-2,0,-2,2,4,2,1,0],[-1.5,-1.1,-1.5,-0.9,0.05,-0.9,0,-1],[-0.3,-1.7,-1.5,0.3,0.05,-0.9,0,1],[0.9,-1.3,-1.5,1.5,0.05,-0.9,0,-1],[-1.5,-1.8,-0.3,-0.9,0.05,0.3,0,1],[-0.3,-1,-0.3,0.3,0.05,0.3,0,-1],[0.9,-1.5,-0.3,1.5,0.05,0.3,0,1],[-1.5,-1.2,0.9,-0.9,0.05,1.5,0,-1],[-0.3,-1.9,0.9,0.3,0.05,1.5,0,1],[0.9,-1.4,0.9,1.5,0.05,1.5,0,-1]]
 };
 
 /* ---------- stan ---------- */
@@ -383,12 +387,12 @@ var state = { items: [], sel: null, faceKey: 'one', tool: 'pencil', color: { r: 
 var hover = null, drag = null, dirty = false, saveTimer = 0;
 
 function faceKeys(el) {
-  if (el.kind === 'mob') return ['skin', 'face'];
+  if (el.kind === 'mob') return el.model === 'ghast' ? ['skin', 'face', 'face2'] : ['skin', 'face'];
   return el.mode === 'two' ? ['top', 'side'] : el.mode === 'three' ? ['bottom', 'top', 'side'] : el.mode === 'front' ? ['top', 'side', 'front', 'lit'] : ['one'];
 }
 function faceLabel(el, k) {
   if (el.kind === 'item') return 'Sprite';
-  if (el.kind === 'mob') return k === 'skin' ? 'Skóra (całe ciało)' : 'Pysk (przód głowy)';
+  if (el.kind === 'mob') return k === 'skin' ? 'Skóra (całe ciało)' : k === 'face2' ? 'Pysk - strzela (ghast)' : 'Pysk (przód głowy)';
   if (el.mode === 'one') return 'Wszystkie ściany';
   if (el.mode === 'front') return { top: 'Góra i dół', side: 'Boki i tył', front: 'Przód', lit: 'Przód włączony (osobny blok)' }[k];
   if (k === 'top') return el.mode === 'two' ? 'Góra i dół' : 'Góra';
@@ -398,7 +402,7 @@ function newFace(px) { return { px: px || new Uint8ClampedArray(1024), undo: [],
 function curEl() { return state.items.find(function (e) { return e.id === state.sel; }); }
 function curFace() { var el = curEl(); return el.faces[state.faceKey]; }
 function texName(el, k) {
-  if (el.kind === 'mob') return el.name + (k === 'skin' ? 'Skin' : 'Face');
+  if (el.kind === 'mob') return el.name + (k === 'skin' ? 'Skin' : k === 'face2' ? 'ShootFace' : 'Face');
   return (el.mode === 'one' || k === 'one') ? el.name : el.name + { top: 'Top', side: 'Side', bottom: 'Bottom', front: 'Front', lit: 'FrontOn' }[k];
 }
 
@@ -924,7 +928,7 @@ function schedule() {
 
 /* ---------- import ---------- */
 /* nazwy tekstur, które w grze są płaskimi przedmiotami (item: true) - import ustawia im typ "Przedmiot" */
-var ITEM_NAME_RE = /(Sword|Pickaxe|Axe|Shovel)$|^(stick|coal|ironIngot|goldIngot|diamond|redstone|lapis|emerald|netherQuartz|shears|bow|arrowItem|bucket|waterBucket|gunpowder|feather|string|bone|rawPork|cookedPork|rawBeef|steak|rawMutton|cookedMutton|rawChicken|cookedChicken)$/;
+var ITEM_NAME_RE = /(Sword|Pickaxe|Axe|Shovel|Helmet|Chestplate|Leggings|Boots|Egg)$|^(goldNugget|ironNugget|boneMeal|netherBrick|compass|clock|fishingRod|shield|ghastTear|stick|coal|ironIngot|goldIngot|diamond|redstone|lapis|emerald|netherQuartz|shears|bow|arrowItem|bucket|waterBucket|gunpowder|feather|string|bone|rawPork|cookedPork|rawBeef|steak|rawMutton|cookedMutton|rawChicken|cookedChicken)$/;
 function importText(text, forced) {
   var found = [], re = /([A-Za-z_][A-Za-z0-9_]*)\s*:\s*["'`]([0-9a-zA-Z]{30,})["'`]/g, m, bad = 0;
   while ((m = re.exec(text))) {
@@ -944,8 +948,9 @@ function importText(text, forced) {
       var mb = mk[1];
       el = makeEl('mob', uniqueName(mb));
       el.faces.skin = newFace(map.get(mb + 'Skin')); el.faces.face = newFace(map.get(mb + 'Face'));
-      el.model = /^zombie/i.test(mb) ? 'zombie' : /^creeper/i.test(mb) ? 'creeper' : /^sheep/i.test(mb) ? 'sheep' : /^chicken/i.test(mb) ? 'chicken' : /^spider/i.test(mb) ? 'spider' : /^skeleton/i.test(mb) ? 'skeleton' : /^cow/i.test(mb) ? 'cow' : 'pig';
+      el.model = /^zombie/i.test(mb) ? 'zombie' : /^creeper/i.test(mb) ? 'creeper' : /^sheep/i.test(mb) ? 'sheep' : /^chicken/i.test(mb) ? 'chicken' : /^spider/i.test(mb) ? 'spider' : /^skeleton/i.test(mb) ? 'skeleton' : /^pigman/i.test(mb) ? 'pigman' : /^ghast/i.test(mb) ? 'ghast' : /^cow/i.test(mb) ? 'cow' : 'pig';
       used.add(mb + 'Skin'); used.add(mb + 'Face');
+      if (el.model === 'ghast') { el.faces.face2 = newFace(map.has(mb + 'ShootFace') ? map.get(mb + 'ShootFace') : new Uint8ClampedArray(el.faces.face.px)); used.add(mb + 'ShootFace'); }
       orig = named ? mb : null;
     } else if (mm && map.has(mm[1] + 'Top') && map.has(mm[1] + 'Side') && map.has(mm[1] + 'Front')) {
       var fb = mm[1];
@@ -1051,7 +1056,7 @@ function bind() {
     });
   });
   $('modeSel').addEventListener('change', function (e) { var el = curEl(); setMode(el, e.target.value); syncPanels(); renderList(); schedule(); saveSoon(); });
-  $('mobModel').addEventListener('change', function (e) { curEl().model = e.target.value; renderList(); schedule(); saveSoon(); });
+  $('mobModel').addEventListener('change', function (e) { var el = curEl(); el.model = e.target.value; if (el.model === 'ghast' && !el.faces.face2) el.faces.face2 = newFace(new Uint8ClampedArray(el.faces.face.px)); if (faceKeys(el).indexOf(state.faceKey) < 0) state.faceKey = faceKeys(el)[0]; syncPanels(); renderList(); schedule(); saveSoon(); });
   [['fTransparent', 'transparent'], ['fNoShadow', 'noShadow'], ['fNoCollide', 'noCollide'], ['fHidden', 'hidden']].forEach(function (p) {
     $(p[0]).addEventListener('change', function (e) { curEl().flags[p[1]] = e.target.checked; schedule(); saveSoon(); });
   });
