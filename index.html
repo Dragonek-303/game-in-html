@@ -476,6 +476,9 @@ let textures = {
 		furnaceSide: "0g0g70gpo9330k20av30neccn30qqoef30u30g730xfchz31440lj33140050352632255032652621626652306345362546326633262626345434543333326464454622641314400564446564224522455454254162523431555235554356454411011110563442346466436504544440552323512462226162462235534464502555542124453621531505304643436564363351154300344364544",
 		furnaceFront: "0g0gb04gg2kf06oo3r307ss4cf0flk8hr0gpo9330k20av30neccn30qqoef30u30g730xfchz31440lj37584494796a76699476a96a65a6aa9674a74444444444aa776a4161616164987777416161616466a8574444444444a9a86689668998986985a63333333333799987322222222355549a300000000387a948300000000367956830000000036679973000000003986568333333333349748a8787a9a87a77955987447887a8988",
 		furnaceFrontOn: "0g0gf06oo3r30flk8hr0gpo9330k20av30neccn30qqoef30u30g730xfchz30xw3w1r1440lj31nhc1rz1ywzbwf1yxonb31yys3y71z0cmin536227257495447725497494394997452952222222222995549204040404276555520404040424496352222222222979644674467767647639411111111115777651888dd8881333279188bddb8816597261aabddbaa14573461acccccca14457751aceeeeca1764346111111111127526965659796595573376522566596766",
+		chestTop: "0g0g50eqqby70trhngf12y21331aqoge71gb73lr0000000000000000042422322241441003222132232223200222322312122320031222232223223001111111111111100433213444224220032222333122322002222221122322200211122223222220011111111111111004434422424242400232221121211220032232232213222002222232321213100000000000000000",
+		chestSide: "0g0g50eqqby70trhngf12y21331aqoge71gb73lr0000000000000000032221322222333002223332222332200232221321123230034443334443343000000000000000000212233223232220033223222222121002233322223323100121121112111210032222222212222001231222123122200222111222222220013222233121221001111111111111100000000000000000",
+		chestFront: "0g0g808cu4n30eqqby70trhngf0xzei9r12y21331aqoge71gb73lr1mhuvb31111111111111111124544444244255114224454454542411444444524545441156665033065565111111137731111111454443003244441154444307345445112222503304444411242242224222421144244455254424114454444545454511254445545244421152454525445444112222222222222211111111111111111",
 		rawPork: "0g0g500000001fp70fz1tmidxb1yy0p331yzz5rz0000000000000000000000000000000000000000000000000000000000000000000011100000000000012321111100000001222223221000000122242222210000122233244223100013222222223210001222222222221000012232222331000000144444444000000001111111000000000000000000000000000000000000",
 		cookedPork: "0g0g600000000jgjfgf0w96z9b1ba5drz1lb5h4v1sl7k730000000000000000000000000000000000000000000000000000000000000000000022200000000000023332222200000001333334442000000211353333320000243111355333200023333111334420002444333111342000023333334112000000255555555000000002222222000000000000000000000000000000000000",
 		rawBeef: "0g0g500000000xvkcfz1cvw9331mcudq71vxmnen0000000000000000000000000000000000000000000000000000000000000000000011100000000000012221111100000001222222221000000132342223210000122223244222100012223323232210001232323222221000013332223221000000144444444000000001111111000000000000000000000000000000000000",
@@ -816,6 +819,9 @@ let textures = {
 		{ name: "pigmanEgg", special: true },
 		{ name: "ghastEgg", special: true }
 	) // NETHER_MOBS_V1: na końcu listy, żeby nie przesuwać ID zapisanych światów
+	blockData.push(
+		{ name: "chest", textures: ["chestTop", "chestTop", "chestSide", "chestFront", "chestSide", "chestSide"], front: true }
+	) // CHEST_V1: na końcu listy
 	const BLOCK_COUNT = blockData.length;
 
 	
@@ -2136,6 +2142,21 @@ let textures = {
 			}
 		}
 
+		// Skrzynia: przód (inna tekstura) obraca się razem z graczem, tak jak w piecu
+		{
+			const FRONT_FACE = [2, 3, 4, 5]
+			const base = blockData[blockIds.chest]
+			const T = base.textures, side = T[2], front = T[3]
+			for (let r = 0; r < 4; r++) {
+				const tex = [T[0], T[1], side, side, side, side]
+				tex[FRONT_FACE[r]] = front
+				if (r === 0) { base.textures = tex; continue }
+				const b = Object.create(base)
+				b.textures = tex
+				blockData[base.id | (r << 11)] = b
+			}
+		}
+
 		// Drzwi: stan = id | obrót (bity 0x1800) | otwarte (bit 0x400)
 		// Otwarcie = dodatkowy obrót o 90°
 		const v = shapes.door.varients     // v[0], v[4], v[2], v[6] = 0°, 90°, 180°, 270°
@@ -2781,7 +2802,7 @@ let textures = {
 		let minutes = Math.floor(millis / MINUTE)
 
 		if (years) {
-			return `${years} year${years > 1 ? "s" : ""} and ${days} day${day !== 1 ? "s" : ""} ago`
+			return `${years} year${years > 1 ? "s" : ""} and ${days} day${days !== 1 ? "s" : ""} ago`
 		}
 		if (days) {
 			return `${days} day${days > 1 ? "s" : ""} and ${hours} hour${hours !== 1 ? "s" : ""} ago`
@@ -3473,6 +3494,7 @@ let textures = {
 		[/^iceBlick$/, 0.5, "pickaxe", false, 0],
 		[/^(glowstone|netherrack)$/, 0.4, "pickaxe", false, 0],
 		[/^netherWartBlock$/, 1, null, false, 0],
+		[/^chest$/, 2.5, "axe", false, 0],
 		[/^furnace(On)?$/, 3.5, "pickaxe", true, 0],
 		[/^(coalOre|netherQuartzOre)$/, 3, "pickaxe", true, 0],
 		[/^(ironOre|lapisOre)$/, 3, "pickaxe", true, 1],
@@ -3556,6 +3578,8 @@ let textures = {
 			inventory.main.fill(0); inventory.mainCounts.fill(0); inventory.craft.fill(0); inventory.craftCounts.fill(0)
 			inventory.holding = 0; inventory.holdCount = 0
 			furnaces.clear(); furnLast = 0
+			chests.clear(); invChest = null
+			if (world.savedChest) loadChests(world.savedChest)
 			if (world.savedFurn) loadFurnaces(world.savedFurn)
 			if (world.savedMain) world.savedMain.forEach((e, i) => { if (i < 16 && e[0] && e[1] > 0) { inventory.main[i] = e[0]; inventory.mainCounts[i] = e[1] } })
 			if (world.savedInv) {
@@ -3580,12 +3604,12 @@ let textures = {
 			for (let i = 0; i < 16; i++) if (inventory.main[i] && inventory.mainCounts[i] <= 0) inventory.mainCounts[i] = 1
 		}
 	}
-	function giveItem(id) { // zwraca false, gdy pasek i ekwipunek są pełne
+	function giveItem(id, dur) { // zwraca false, gdy pasek i ekwipunek są pełne
 		const h = inventory.hotbar, c = inventory.counts, m = inventory.main, mc = inventory.mainCounts
 		let done = false
 		if (isTool(id)) { // narzędzia się nie sumują; "ilość" to ich wytrzymałość
-			for (let i = 0; i < 9 && !done; i++) if (!h[i]) { h[i] = id; c[i] = maxDur(id); done = true }
-			for (let i = 0; i < 16 && !done; i++) if (!m[i]) { m[i] = id; mc[i] = maxDur(id); done = true }
+			for (let i = 0; i < 9 && !done; i++) if (!h[i]) { h[i] = id; c[i] = dur || maxDur(id); done = true }
+			for (let i = 0; i < 16 && !done; i++) if (!m[i]) { m[i] = id; mc[i] = dur || maxDur(id); done = true }
 		} else {
 			for (let i = 0; i < 9 && !done; i++) if (h[i] === id && c[i] < MAX_STACK) { c[i]++; done = true }
 			for (let i = 0; i < 16 && !done; i++) if (m[i] === id && mc[i] < MAX_STACK) { mc[i]++; done = true }
@@ -3638,7 +3662,7 @@ let textures = {
 		survMining = true
 		changeWorldBlock(0)
 		survMining = false
-		if (drop) for (let n = dropCount(state); n > 0; n--) giveItem(drop)
+		if (drop) lootItem(drop, dropCount(state), x, y, z)
 		if (tool && tool.toolType !== "bow" && info.hard > 0) damageHeld(tool.toolType === "sword" ? 2 : 1)
 	}
 	function drawCounts() { // liczby sztuk na slotach paska (oba tryby)
@@ -3907,6 +3931,7 @@ let textures = {
 			if (isDoor(world.getBlock(pos[0], oy, pos[2]))) world.setBlock(pos[0], oy, pos[2], 0)
 		}
 		if (!t && pos && isFurnaceId(world.getBlock(pos[0], pos[1], pos[2]) & 0xff)) removeFurnaceAt(pos[0], pos[1], pos[2], survMining) // survival oddaje zawartość
+		if (!t && pos && (world.getBlock(pos[0], pos[1], pos[2]) & 0xff) === blockIds.chest) removeChestAt(pos[0], pos[1], pos[2]) // zawartość wypada na ziemię
 		if(pos && pos[1] > 0 && pos[1] < maxHeight) {
 			let shape = t && blockData[t].shape
 			if (t && shape.rotate) {
@@ -4000,6 +4025,10 @@ let textures = {
 			const top = face === "bottom" || (face !== "top" && hy < 0.5)
 			world.setBlock(x, y, z, blockIds.trapdoor | rot | (top ? SLAB : 0))
 			p.lastPlace = Date.now()
+			return
+		}
+		if (holding === blockIds.chest) { // przód skrzyni zwrócony do gracza
+			if (!inBox(x, y, z, 1, 1, 1)) { world.setBlock(x, y, z, blockIds.chest | furnaceRot()); p.lastPlace = Date.now() }
 			return
 		}
 		if (holding === blockIds.furnace) { // przód pieca zwrócony do gracza
@@ -5390,8 +5419,9 @@ let textures = {
 			const s = world.getBlock(x, y, z)
 			if (!s) continue
 			const id = s & 0xff
-			if (id === blockIds.bedrock || id === blockIds.waterBlock) continue
+			if (id === blockIds.bedrock || id === blockIds.waterBlock || id === blockIds.obsidian || id === blockIds.netherPortal) continue
 			if (isFurnaceId(id)) removeFurnaceAt(x, y, z, survival)
+			if (id === blockIds.chest) removeChestAt(x, y, z)
 			if (id === blockIds.tnt) chain.push([x, y, z])
 			else if (deb < 40 && Math.random() < 0.35 && blockData[id] && !blockData[id].noCollide) {
 				deb++
@@ -5459,8 +5489,10 @@ let textures = {
 		}
 		const L = world.ents
 		if (!L || !L.length) return
+		if (now - (world.itemMergeT || 0) > 400) { world.itemMergeT = now; mergeItems(L) }
 		const order = L.length > 1 ? L.slice().sort((a, b) => a.y - b.y) : L // od najniższego, żeby bloki lądowały w kolejności
 		for (const e of order) {
+			if (e.k === "item") { tickItem(e, dt); continue }
 			if (e.k === "debris") {
 				e.life -= dt * 33
 				e.vy -= 0.04 * dt
@@ -5517,6 +5549,7 @@ let textures = {
 			if (ei === (normalCount < 0 ? ordered.length : normalCount)) normalEnd = idx
 			const e = ordered[ei], d = blockData[e.id]
 			if (!d) continue
+			if (e.k === "item") { idx = pushItemQuads(arr, idx, e, d); continue }
 			let sc = 0.998
 			if (e.k === "debris") sc = 0.28
 			else if (e.k === "tnt" && e.fuse < 1000) sc = 1 + 0.1 * Math.sin((1000 - e.fuse) / 60)
@@ -5968,7 +6001,7 @@ let textures = {
 		m.sheared = true
 		m.regrow = Date.now() + 90000
 		if (m.onGround) m.vy = 0.12
-		for (let n = 1 + (Math.random() * 3 | 0); n > 0; n--) giveItem(blockIds.whiteWool)
+		lootItem(blockIds.whiteWool, 1 + (Math.random() * 3 | 0), m.x, m.y + 0.4, m.z)
 		damageHeld(1)
 		return true
 	}
@@ -6059,7 +6092,7 @@ let textures = {
 		if (!survival) return
 		const s = inventory.hotbarSlot
 		if (inventory.counts[s] <= 1) { inventory.hotbar[s] = newId; inventory.counts[s] = 1 }
-		else { consumeItem(s); giveItem(newId) }
+		else { consumeItem(s); if (!giveItem(newId)) throwItem(newId, 1) }
 		holding = inventory.hotbar[s]
 		updateHUD = true
 	}
@@ -6754,7 +6787,7 @@ let textures = {
 
 			let str = world.name + ";" + worldSeed.toString(36) + ";"
 				+ rnd(p.x).toString(36) + "," + rnd(p.y).toString(36) + "," + rnd(p.z).toString(36) + ","
-				+ (p.rx * 100 | 0).toString(36) + "," + (p.ry * 100 | 0).toString(36) + "," + options.toString(36) + "," + invSaveString() + "," + mainSaveString() + "," + furnSaveString() + ";"
+				+ (p.rx * 100 | 0).toString(36) + "," + (p.ry * 100 | 0).toString(36) + "," + options.toString(36) + "," + invSaveString() + "," + mainSaveString() + "," + furnSaveString() + "," + chestSaveString() + ";"
 				+ version + ";"
 				+ blocks.map(b => b.toString(36)).join(",") + ";"
 
@@ -6778,6 +6811,8 @@ let textures = {
 			return str
 		}
 		loadSave(str) {
+			const ni = str.lastIndexOf("~N~") // część Nethera dopisana do kodu
+			if (ni >= 0) { this.netherSaved = str.slice(ni + 3) || null; str = str.slice(0, ni) }
 			let data = str.split(";")
 			if (!str.includes("Beta")) {
 				return this.loadOldSave(str)
@@ -6805,6 +6840,7 @@ let textures = {
 			this.savedInv = null
 			this.savedMain = null
 			this.savedFurn = playerData[8] || null
+			this.savedChest = playerData[9] || null
 			if (playerData[7]) {
 				this.savedMain = playerData[7].split("_").map(s => {
 					const a = s.split("-")
@@ -7074,8 +7110,16 @@ let textures = {
 
 	// zapis zmian w Netherze (tak jak zmiany zwykłego świata, ale osobny napis)
 	World.prototype.getEditString = function() {
-		const parts = World.prototype.getSaveString.call(this).split(";")
-		return parts.slice(4).join(";") // bez nagłówka: nazwa, ziarno, gracz, wersja
+		const parts = World.prototype.getSaveString.call(this).split(";").slice(4) // bez nagłówka: nazwa, ziarno, gracz, wersja
+		const pal = parts.length && parts[0] ? parts[0].split(",").map(n => parseInt(n, 36)) : []
+		const chunks = parts.slice(1).filter(Boolean)
+		const idx = id => { let i = pal.indexOf(id); if (i < 0) { pal.push(id); i = pal.length - 1 } return i }
+		for (const e of this.loadFrom) { // chunki z zapisu, które jeszcze nie zostały wczytane (nie gubimy ich)
+			const row = [e.x.toString(36), e.y.toString(36), e.z.toString(36)]
+			for (const j in e.blocks) row.push((idx(e.blocks[j]) << 12 | +j).toString(36))
+			if (row.length > 3) chunks.push(row.join(","))
+		}
+		return chunks.length ? [pal.map(n => n.toString(36)).join(",")].concat(chunks).join(";") : ""
 	}
 	World.prototype.loadEditString = function(str) {
 		this.loadFrom = []
@@ -7263,7 +7307,7 @@ let textures = {
 			to = ow; tx = px * 8; tz = pz * 8
 		}
 		const a = from.arrivedAt
-		if (a && Math.abs(px - a.x) <= 8 && Math.abs(pz - a.z) <= 8) pendingTravel = { x: a.fx, z: a.fz, fx: px, fz: pz }
+		if (a && Math.abs(px - a.x) <= 8 && Math.abs(pz - a.z) <= 8) pendingTravel = { x: chunkSafe(a.fx), z: chunkSafe(a.fz), fx: px, fz: pz }
 		else pendingTravel = { x: chunkSafe(tx), z: chunkSafe(tz), fx: px, fz: pz }
 		world = to
 		win.world = to
@@ -7299,6 +7343,18 @@ let textures = {
 		world.lastChunk = ","
 		fogDist = 16
 		applyDim()
+	}
+	function homeSaveString() { // kod zapisu świata nadrzędnego (także gdy stoisz w Netherze)
+		const cur = world, ow = homeWorld(cur)
+		if (!cur.dim || !ow.exit) return ow.getSaveString()
+		const sx = p.x, sy = p.y, sz = p.z
+		p.x = ow.exit.x; p.y = ow.exit.y; p.z = ow.exit.z
+		try { return ow.getSaveString() } finally { p.x = sx; p.y = sy; p.z = sz }
+	}
+	function homeFullSaveString() { // kod zapisu: świat zwykły + Nether (po znaczniku ~N~)
+		const ow = homeWorld(world)
+		const ns = ow.nether ? ow.nether.getEditString() : ow.netherSaved
+		return homeSaveString() + (ns ? "~N~" + ns : "")
 	}
 	function saveGame() { // zapis świata nadrzędnego razem ze zmianami w Netherze
 		const cur = world, ow = homeWorld(cur)
@@ -7943,9 +7999,7 @@ let textures = {
 			noiseSeed(worldSeed)
 			world = new World()
 			world.id = Date.now()
-			world = new World()
-			world.id = Date.now()
-			let name = boxCenterTop.value || currentLanguage === "English" ? "World" : "Nowy Świat"
+			let name = boxCenterTop.value || (currentLanguage === "English" ? "World" : "Nowy Świat")
 			let number = ""
 			while(true) {
 				let match = false
@@ -7994,7 +8048,7 @@ let textures = {
 
 		}, () => (selected() || !worlds[selectedWorld].edited), currentLanguage === "English" ? "Delete the world forever." : "Usunie świat na zawsze.")
 		Button.add(mid + x4, height - 30, w4, 40, currentLanguage === "English" ? "Export" : "Eksportuj", "loadsave menu", r => {
-			boxCenterTop.value = worlds[selectedWorld].code
+			boxCenterTop.value = worlds[selectedWorld].code + (worlds[selectedWorld].nether ? "~N~" + worlds[selectedWorld].nether : "")
 		}, selected, currentLanguage === "English" ? "Export the save code into the text box above for copy/paste." : "Wyeksportuj kod zapisu do pola tekstowego powyżej, aby móc go skopiować/wkleić.")
 		Button.add(mid + 3 * x4, height - 30, w4, 40, currentLanguage === "English" ? "Cancel" : "Cofnij", "loadsave menu", r => changeScene("main menu"))
 		Button.add(mid - x2, height - 75, w2, 40, currentLanguage === "English" ? "Play Selected World" : "Graj w wybranym świecie", "loadsave menu", r => {
@@ -8017,7 +8071,7 @@ let textures = {
 				try {
 					world.loadSave(code)
 					world.id = world.id || Date.now()
-					world.netherSaved = (selectedWorld && worlds[selectedWorld] && worlds[selectedWorld].nether) || null
+					world.netherSaved = (selectedWorld && worlds[selectedWorld] && worlds[selectedWorld].nether) || world.netherSaved || null
 				}
 				catch(e) {
 					alert("Unable to load save")
@@ -8054,17 +8108,17 @@ let textures = {
 			currentLanguage === "English" ? "Save" : "Zapisz",
 			"pause", save, nothing, () =>
 				currentLanguage === "English"
-					? `Save the world to your computer/browser. Doesn't work in incognito.\n\nLast saved ${timeString(Date.now() - world.edited)}.`
-					: `Zapisz świat na komputerze/przeglądarce. Nie działa w trybie incognito.\n\nOstatni zapis ${timeString(Date.now() - world.edited)}.`
+					? `Save the world to your computer/browser. Doesn't work in incognito.\n\nLast saved ${timeString(Date.now() - homeWorld(world).edited)}.`
+					: `Zapisz świat na komputerze/przeglądarce. Nie działa w trybie incognito.\n\nOstatni zapis ${timeString(Date.now() - homeWorld(world).edited)}.`
 		);
 
 		Button.add(width / 2, PY(3), 300, BH, currentLanguage === "English" ? "Get Save Code" : "Pobierz kod zapisu", "pause", r => {
 			savebox.classList.remove("hidden")
 			saveDirections.classList.remove("hidden")
-			savebox.value = world.getSaveString()
+			savebox.value = homeFullSaveString()
 		})
 		Button.add(width / 2, PY(4), 300, BH, currentLanguage === "English" ? "Exit Without Saving" : "Wyjdź bez zapisu", "pause", r => {
-			savebox.value = world.getSaveString()
+			savebox.value = homeFullSaveString()
 			initWorldsMenu()
 			changeScene("main menu")
 		})
@@ -8385,7 +8439,7 @@ let textures = {
 		if (/Ore$/.test(n) || /^(coal|iron|gold|diamond|redstone|lapis|emerald)Block$/.test(n)) return "ores"
 		if (/Wool$|Concrete$|Terracotta$|StainedGlass$/.test(n)) return "color"
 		if (/Planks$|Log$/.test(n)) return "wood"
-		if (/^(bookshelf|glass|ironBars|torch|ladder|trapdoor|oakDoorBottom|craftingTable|furnace|glowstone|tnt)$/.test(n)) return "deco"
+		if (/^(bookshelf|glass|ironBars|torch|ladder|trapdoor|oakDoorBottom|craftingTable|furnace|chest|glowstone|tnt)$/.test(n)) return "deco"
 		if (/^(grass|dirt|stone|bedrock|sand|gravel|leaves|justLeaves|grassLeaves|iceBlick|cobwebBlick|netherrack|soulSand|netherWartBlock|waterBlock)$/.test(n)) return "nature"
 		return "build"
 	}
@@ -8507,9 +8561,8 @@ let textures = {
 		const k = furnaceKey(x, y, z), f = furnaces.get(k)
 		if (!f) return
 		furnaces.delete(k)
-		if (!spill) return
 		for (const e of [[f.inId, f.inN], [f.fuId, f.fuN], [f.outId, f.outN]]) {
-			for (let n = e[1]; e[0] && n > 0; n--) giveItem(e[0])
+			if (e[0] && e[1] > 0) lootItem(e[0], e[1], x, y, z)
 		}
 	}
 	function furnaceRot() { // przód pieca zwrócony do gracza
@@ -8527,6 +8580,200 @@ let textures = {
 		changeScene("inventory")
 		releasePointer()
 	}
+	// ===== SKRZYNIA + PRZEDMIOTY NA ZIEMI (CHEST_ITEMS_V1) =====
+	const CHEST_SLOTS = 27
+	const chests = new Map() // "wymiar:x,y,z" -> { d, x, y, z, ids: [27], ns: [27] } (zapisują się razem ze światem, także Nether)
+	let invChest = null      // klucz skrzyni otwartej na ekranie
+	function chestDim() { return world && world.dim ? 1 : 0 }
+	function chestKey(x, y, z, d) { return (d === undefined ? chestDim() : d) + ":" + x + "," + y + "," + z }
+	function getChest(x, y, z, d) {
+		if (d === undefined) d = chestDim()
+		const k = chestKey(x, y, z, d)
+		let c = chests.get(k)
+		if (!c) {
+			c = { d: d, x: x, y: y, z: z, ids: new Array(CHEST_SLOTS).fill(0), ns: new Array(CHEST_SLOTS).fill(0) }
+			chests.set(k, c)
+		}
+		return c
+	}
+	function curChest() { return invChest ? chests.get(invChest) || null : null }
+	function slotLen(k) { return k === "hot" ? 9 : k === "chest" ? CHEST_SLOTS : 16 }
+	function openChest(x, y, z) {
+		getChest(x, y, z)
+		invChest = chestKey(x, y, z)
+		invFurnace = null
+		invTable = false
+		changeScene("inventory")
+		releasePointer()
+	}
+	function removeChestAt(x, y, z) { // blok zniszczony: zawartość wypada na ziemię
+		const k = chestKey(x, y, z), c = chests.get(k)
+		if (!c) return
+		chests.delete(k)
+		if (invChest === k) invChest = null
+		for (let i = 0; i < CHEST_SLOTS; i++) {
+			if (!c.ids[i] || c.ns[i] <= 0) continue
+			const tool = isTool(c.ids[i])
+			spawnItem(c.ids[i], tool ? 1 : c.ns[i], x, y, z, (Math.random() - 0.5) * 0.12, 0.12 + Math.random() * 0.1, (Math.random() - 0.5) * 0.12, 500, tool ? c.ns[i] : 0)
+		}
+	}
+	function chestSaveString() { // skrzynie oddzielone _, pola :, liczby w base36: wymiar:x:y:z:slot.id.ilość:...
+		const out = []
+		for (const c of chests.values()) {
+			const row = [c.d, c.x, c.y, c.z].map(n => n.toString(36))
+			let any = false
+			for (let i = 0; i < CHEST_SLOTS; i++) {
+				if (c.ids[i] && c.ns[i] > 0) { row.push(i.toString(36) + "." + c.ids[i].toString(36) + "." + c.ns[i].toString(36)); any = true }
+			}
+			if (any) out.push(row.join(":"))
+		}
+		return out.join("_")
+	}
+	function loadChests(str) {
+		for (const s of String(str).split("_")) {
+			const a = s.split(":")
+			if (a.length < 5) continue
+			const d = parseInt(a[0], 36), x = parseInt(a[1], 36), y = parseInt(a[2], 36), z = parseInt(a[3], 36)
+			if ([d, x, y, z].some(isNaN)) continue
+			const c = getChest(x, y, z, d)
+			for (let j = 4; j < a.length; j++) {
+				const e = a[j].split(".").map(q => parseInt(q, 36))
+				if (e.length < 3 || e.some(isNaN) || e[0] < 0 || e[0] >= CHEST_SLOTS || !blockData[e[1]] || e[2] <= 0) continue
+				c.ids[e[0]] = e[1]; c.ns[e[0]] = e[2]
+			}
+		}
+	}
+
+	// --- przedmioty leżące na ziemi: encje k:"item" w world.ents ---
+	const ITEM_LIFE = 300000 // 5 minut jak w Minecraft, potem znikają
+	const ITEM_MAX = 300
+	function spawnItem(id, n, x, y, z, vx, vy, vz, delay, dur) {
+		if (!world || !id || n <= 0) return
+		const L = entList()
+		let cnt = 0
+		for (const e of L) if (e.k === "item" && !e.dead) cnt++
+		if (cnt >= ITEM_MAX) { const old = L.find(e => e.k === "item" && !e.dead); if (old) old.dead = true }
+		L.push({ k: "item", id: id, n: n, dur: dur || 0, x: x, y: y, z: z, vx: vx || 0, vy: vy || 0, vz: vz || 0, age: 0, delay: delay === undefined ? 500 : delay, ground: false, seed: Math.random() * 6.28 })
+	}
+	function throwItem(id, n, dur) { // rzut przed siebie z wysokości oczu
+		if (!world || !id || n <= 0) return
+		const d = p.direction
+		let x = p.x + d.x * 0.5, y = p.y - 0.3, z = p.z + d.z * 0.5
+		if (!airish(world.getBlock(Math.round(x), Math.round(y), Math.round(z)))) { x = p.x; y = p.y - 0.3; z = p.z } // ściana tuż przed nami
+		spawnItem(id, n, x, y, z, d.x * 0.28, d.y * 0.28 + 0.1, d.z * 0.28, 2000, dur)
+	}
+	function dropHeld(all) { // Q w grze: wyrzuca przedmiot z wybranego slotu paska
+		if (!world || p.dead || p.spectator) return
+		const s = inventory.hotbarSlot, id = inventory.hotbar[s], c = inventory.counts[s]
+		if (!id || c <= 0) return
+		const tool = isTool(id), n = tool ? 1 : (all ? c : 1)
+		throwItem(id, n, tool ? c : 0)
+		inventory.counts[s] = tool ? 0 : c - n
+		if (inventory.counts[s] <= 0) { inventory.counts[s] = 0; inventory.hotbar[s] = 0 }
+		holding = inventory.hotbar[s]
+		updateHUD = true
+	}
+	function dropHovered(all) { // Q nad slotem w ekwipunku / skrzyni
+		if (!world || invMode() !== "bag") return
+		const sl = bagSlotAt(mouseX, mouseY)
+		if (!sl || sl.k === "out" || sl.k === "fout") return
+		const e = slotGet(sl.k, sl.i), id = e[0], n = e[1]
+		if (!id || n <= 0) return
+		const tool = isTool(id), cnt = tool ? 1 : (all ? n : 1)
+		throwItem(id, cnt, tool ? n : 0)
+		slotSet(sl.k, sl.i, id, tool ? 0 : n - cnt)
+		holding = inventory.hotbar[inventory.hotbarSlot]
+		updateHUD = true
+		drawScreens.inventory()
+	}
+	function tickItem(e, dt) {
+		const bx = Math.round(e.x), bz = Math.round(e.z)
+		if (!loadedAt(bx, bz)) return // chunk niewczytany: przedmiot czeka
+		const ms = dt * 33
+		e.age += ms
+		if (e.delay > 0) e.delay -= ms
+		if (e.age >= ITEM_LIFE || e.y < 1) { e.dead = true; return }
+		const by = Math.round(e.y)
+		const idC = world.getBlock(bx, by, bz) & 0xff, idL = world.getBlock(bx, Math.round(e.y - 0.12), bz) & 0xff
+		if (idC === blockIds.lava || idL === blockIds.lava || idC === blockIds.fire || idL === blockIds.fire) { e.dead = true; return } // spalony w lawie / ogniu
+		const inWater = idC === blockIds.waterBlock
+		if (!airish(world.getBlock(bx, by, bz))) e.y += 0.15 * dt // utknął w bloku: wypchnij w górę
+		if (e.delay <= 0 && screen === "play" && !p.dead && !p.spectator) { // zbieranie
+			const dx = p.x - e.x, dz = p.z - e.z, dy = (p.y - 0.8) - e.y, d2 = dx * dx + dz * dz
+			if (Math.abs(dy) < 1.6 && d2 < 3) {
+				if (d2 < 0.9) {
+					while (e.n > 0 && giveItem(e.id, e.dur || undefined)) e.n--
+					if (e.n <= 0) { e.dead = true; return }
+				} else if (roomFor(e.id) > 0) { // lekkie przyciąganie
+					const d = Math.sqrt(d2)
+					e.vx += dx / d * 0.03 * dt
+					e.vz += dz / d * 0.03 * dt
+				}
+			}
+		}
+		e.vy = inWater ? Math.min(0.05, e.vy * Math.pow(0.8, dt) + 0.014 * dt) : (e.vy - 0.04 * dt) * Math.pow(0.98, dt)
+		const nx = e.x + e.vx * dt, nz = e.z + e.vz * dt
+		if (airish(world.getBlock(Math.round(nx), by, bz))) e.x = nx; else e.vx *= -0.3
+		if (airish(world.getBlock(bx, by, Math.round(nz)))) e.z = nz; else e.vz *= -0.3
+		const fr = Math.pow(e.ground ? 0.6 : 0.98, dt)
+		e.vx *= fr; e.vz *= fr
+		const totalY = e.vy * dt, steps = Math.max(1, Math.ceil(Math.abs(totalY) / 0.25)), stepY = totalY / steps
+		e.ground = false
+		for (let st = 0; st < steps; st++) {
+			const ny = e.y + stepY
+			if (stepY < 0 && !airish(world.getBlock(Math.round(e.x), Math.round(ny - 0.125), Math.round(e.z)))) { // podłoże
+				e.y = Math.round(ny - 0.125) + 0.5 + 0.125
+				e.vy = 0
+				e.ground = true
+				break
+			}
+			if (stepY > 0 && !airish(world.getBlock(Math.round(e.x), Math.round(ny + 0.125), Math.round(e.z)))) { e.vy = 0; break } // sufit
+			e.y = ny
+		}
+	}
+	function mergeItems(L) { // leżące obok siebie takie same przedmioty łączą się w stos
+		const items = L.filter(e => e.k === "item" && !e.dead && !isTool(e.id))
+		if (items.length < 2 || items.length > 200) return
+		for (let i = 0; i < items.length; i++) {
+			const a = items[i]
+			if (a.dead) continue
+			for (let j = i + 1; j < items.length; j++) {
+				const b = items[j]
+				if (b.dead || b.id !== a.id || a.n + b.n > MAX_STACK) continue
+				if (Math.abs(a.x - b.x) < 0.7 && Math.abs(a.y - b.y) < 0.7 && Math.abs(a.z - b.z) < 0.7) {
+					a.n += b.n
+					a.age = Math.min(a.age, b.age)
+					a.delay = Math.max(a.delay, b.delay)
+					b.dead = true
+				}
+			}
+		}
+	}
+	function pushItemQuads(arr, idx, e, d) { // blok = mała kostka, przedmiot = cienka płytka; obracają się i lekko falują
+		const flat = !!d.special, age = e.age || 0
+		const ang = age / 600 + (e.seed || 0), ca = Math.cos(ang), sa = Math.sin(ang)
+		const sx = flat ? 0.36 : 0.3, sy = flat ? 0.36 : 0.3, sz = flat ? 0.03 : 0.3
+		const bob = e.ground ? 0.03 + 0.03 * Math.sin(age / 280) : 0.03
+		const cy = e.y + sy / 2 - 0.125 + bob
+		const tx = d.textures || []
+		for (let f = 0; f < 6; f++) {
+			const tc = textureCoords[textureMap[tx[ENT_TEX[f]] || tx[0] || d.name]]
+			if (!tc) continue
+			const face6 = MOB_FACES[f]
+			for (let v = 0; v < 4; v++) {
+				const c = face6.c[v]
+				const lx = (c[0] - 0.5) * sx, lz = (c[2] - 0.5) * sz
+				arr[idx++] = e.x + lx * ca - lz * sa
+				arr[idx++] = cy + (c[1] - 0.5) * sy
+				arr[idx++] = e.z + lx * sa + lz * ca
+				arr[idx++] = tc[v * 2]
+				arr[idx++] = tc[v * 2 + 1]
+				arr[idx++] = face6.s
+			}
+		}
+		return idx
+	}
+
 	function furnSaveString() { // piece oddzielone _, pola :, liczby w base36 (czasy w setnych sekundy)
 		const out = []
 		for (const f of furnaces.values()) {
@@ -8637,26 +8884,25 @@ let textures = {
 		updateHUD = true
 		return true
 	}
-	function dropMobLoot(m) { // zabity w survivalu: świnia -> wieprzowina, krowa -> wołowina
-		if (!survival) return
-		if (m.type === "pigman") { if (Math.random() < 0.12) giveItem(blockIds.goldIngot); return }
-		if (m.type === "ghast") { for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.gunpowder); return }
-		if (m.type === "creeper") { for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.gunpowder); return } // 0-2 prochu
+	function lootItem(id, n, x, y, z) { // przedmiot ze świata wypada na ziemię (do podniesienia)
+		if (id && n > 0) spawnItem(id, n, x, y, z, (Math.random() - 0.5) * 0.12, 0.15, (Math.random() - 0.5) * 0.12, 500)
+	}
+	function dropMobLoot(m) { // zabity mob: przedmioty wypadają na ziemię w każdym trybie gry
+		const R = k => Math.floor(Math.random() * k)
+		const L = (id, n) => lootItem(id, n, m.x, m.y + 0.4, m.z)
+		if (m.type === "pigman") { if (Math.random() < 0.12) L(blockIds.goldIngot, 1); return }
+		if (m.type === "ghast") { L(blockIds.gunpowder, R(3)); return }
+		if (m.type === "creeper") { L(blockIds.gunpowder, R(3)); return } // 0-2 prochu
 		if (m.type === "sheep") { // 1-2 baraniny, wełna tylko gdy nie była strzyżona
-			for (let n = 1 + (Math.random() < 0.5 ? 1 : 0); n > 0; n--) giveItem(blockIds.rawMutton)
-			if (!m.sheared) giveItem(blockIds.whiteWool)
+			L(blockIds.rawMutton, 1 + (Math.random() < 0.5 ? 1 : 0))
+			if (!m.sheared) L(blockIds.whiteWool, 1)
 			return
 		}
-		if (m.type === "chicken") { giveItem(blockIds.rawChicken); for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.feather); return }
-		if (m.type === "spider") { for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.string); return }
-		if (m.type === "skeleton") {
-			for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.bone)
-			for (let n = Math.floor(Math.random() * 3); n > 0; n--) giveItem(blockIds.arrowItem)
-			return
-		}
+		if (m.type === "chicken") { L(blockIds.rawChicken, 1); L(blockIds.feather, R(3)); return }
+		if (m.type === "spider") { L(blockIds.string, R(3)); return }
+		if (m.type === "skeleton") { L(blockIds.bone, R(3)); L(blockIds.arrowItem, R(3)); return }
 		const id = m.type === "pig" ? blockIds.rawPork : m.type === "cow" ? blockIds.rawBeef : 0
-		if (!id) return
-		for (let n = 1 + (Math.random() < 0.5 ? 1 : 0); n > 0; n--) giveItem(id)
+		if (id) L(id, 1 + (Math.random() < 0.5 ? 1 : 0))
 	}
 	function drawFoodTip(id) {
 		const en = currentLanguage === "English", d = blockData[id], lab = FOOD_LABEL[d.name]
@@ -8688,14 +8934,14 @@ let textures = {
 	let invTab = "all" // tylko kreatywny: id kategorii (all, build, nature, ...) albo "bag" = ekwipunek
 	let invTable = false  // true, gdy ekran otwarto prawym kliknięciem w stół rzemieślniczy (siatka 3x3)
 	function craftDim() { return invTable ? 3 : 2 }
-	function invMode() { return survival || invTable || invFurnace ? "bag" : (invTab === "bag" ? "bag" : "blocks") }
+	function invMode() { return survival || invTable || invFurnace || invChest ? "bag" : (invTab === "bag" ? "bag" : "blocks") }
 	function openTable() {
 		invTable = true
 		changeScene("inventory")
 		releasePointer()
 	}
 	function invTopOff() { // o ile siatka bloków jest przesunięta w dół, żeby zmieścić rząd zakładek (tylko kreatywny)
-		if (survival || invTable || invFurnace) return 0
+		if (survival || invTable || invFurnace || invChest) return 0
 		const s = inventory.size, th = Math.round(s * 0.95)
 		return Math.max(0, th + 8 - 50 + Math.round(s / 2))
 	}
@@ -8783,7 +9029,9 @@ let textures = {
 		const g = bagGeom(), s = g.s, d = g.d, out = []
 		for (let i = 0; i < 16; i++) out.push({ k: "main", i: i, x: g.gx + (i % 4) * s, y: g.gy + (i >> 2) * s })
 		for (let i = 0; i < 9; i++) out.push({ k: "hot", i: i, x: g.hx + i * s, y: g.hy })
-		if (curFurnace()) { // piec: wsad, paliwo i wynik zamiast siatki craftingu
+		if (curChest()) { // skrzynia: 27 slotów zamiast siatki craftingu
+			for (let i = 0; i < CHEST_SLOTS; i++) out.push({ k: "chest", i: i, x: g.gx + (4.5 + i % 9) * s, y: g.cy + (i / 9 | 0) * s })
+		} else if (curFurnace()) { // piec: wsad, paliwo i wynik zamiast siatki craftingu
 			out.push({ k: "fin", i: 0, x: g.cx, y: g.cy })
 			out.push({ k: "ffuel", i: 0, x: g.cx, y: g.cy + 2 * s })
 			out.push({ k: "fout", i: 0, x: g.cx + 3 * s, y: g.cy + s })
@@ -8799,6 +9047,7 @@ let textures = {
 		return null
 	}
 	function slotGet(k, i) {
+		if (k === "chest") { const c = curChest(); return c ? [c.ids[i], c.ns[i]] : [0, 0] }
 		if (k === "hot") return [inventory.hotbar[i], inventory.counts[i]]
 		if (k === "main") return [inventory.main[i], inventory.mainCounts[i]]
 		if (k === "fin" || k === "ffuel" || k === "fout") {
@@ -8810,6 +9059,7 @@ let textures = {
 	}
 	function slotSet(k, i, id, n) {
 		if (!id || n <= 0) { id = 0; n = 0 }
+		if (k === "chest") { const c = curChest(); if (c) { c.ids[i] = id; c.ns[i] = n } return }
 		if (k === "hot") { inventory.hotbar[i] = id; inventory.counts[i] = n }
 		else if (k === "main") { inventory.main[i] = id; inventory.mainCounts[i] = n }
 		else if (k === "fin" || k === "ffuel" || k === "fout") {
@@ -8822,14 +9072,14 @@ let textures = {
 	function transfer(id, n, order) { // wkłada n sztuk do podanych grup slotów; zwraca, ile nie weszło
 		if (isTool(id)) { // narzędzie zajmuje cały slot, n = wytrzymałość
 			for (const k of order) {
-				const len = k === "hot" ? 9 : 16
+				const len = slotLen(k)
 				for (let i = 0; i < len; i++) if (!slotGet(k, i)[0]) { slotSet(k, i, id, n); return 0 }
 			}
 			return n
 		}
 		for (const pass of [0, 1]) {
 			for (const k of order) {
-				const len = k === "hot" ? 9 : 16
+				const len = slotLen(k)
 				for (let i = 0; i < len && n > 0; i++) {
 					const sl = slotGet(k, i)
 					if (pass === 0 ? (sl[0] === id && sl[1] < MAX_STACK) : !sl[0]) {
@@ -8859,7 +9109,7 @@ let textures = {
 		const sl = slotGet(k, i)
 		if (!sl[0]) return
 		if ((k === "hot" || k === "main") && curFurnace() && furnaceQuickIn(k, i)) return
-		const order = k === "hot" ? ["main"] : k === "main" ? ["hot"] : ["main", "hot"]
+		const order = curChest() ? (k === "chest" ? ["main", "hot"] : ["chest"]) : k === "hot" ? ["main"] : k === "main" ? ["hot"] : ["main", "hot"]
 		slotSet(k, i, sl[0], transfer(sl[0], sl[1], order))
 	}
 	function clickSlot(k, i, button, shift) { // zasady jak w prawdziwej grze
@@ -8928,6 +9178,7 @@ let textures = {
 		R.push({ shape: [[id("coal")], [id("stick")]], out: [id("torch"), 4] })                 // węgiel nad patykiem -> 4 pochodnie
 		// rudy żelaza i złota oraz inne wypalanie: w piecu (SMELT_NAMES)
 		if (have("furnace")) R.push({ shape: [[id("cobblestone"), id("cobblestone"), id("cobblestone")], [id("cobblestone"), 0, id("cobblestone")], [id("cobblestone"), id("cobblestone"), id("cobblestone")]], out: [id("furnace"), 1] }) // 8 bruku -> piec
+		if (have("chest")) R.push({ shape: [[PLANKS, PLANKS, PLANKS], [PLANKS, 0, PLANKS], [PLANKS, PLANKS, PLANKS]], out: [id("chest"), 1] }) // 8 desek -> skrzynia
 		if (have("tnt")) { const C = id("gunpowder"), N = id("sand"); R.push({ shape: [[C, N, C], [N, C, N], [C, N, C]], out: [id("tnt"), 1] }) } // 5 prochu + 4 piasku -> TNT
 		// narzędzia (potrzebują siatki 3x3, czyli stołu rzemieślniczego)
 		const S = id("stick")
@@ -9090,6 +9341,12 @@ let textures = {
 		} else if (!survival) { // kreatywny: kliknięcie poza slotami wyrzuca trzymany przedmiot
 			inventory.holding = 0
 			inventory.holdCount = 0
+		} else if (inventory.holding) { // survival: kliknięcie poza slotami rzuca przedmiot na ziemię (PPM = jedna sztuka)
+			const hid = inventory.holding, hn = inventory.holdCount || 1, tool = isTool(hid)
+			const cnt = tool ? 1 : (button === 2 ? 1 : hn)
+			throwItem(hid, cnt, tool ? hn : 0)
+			inventory.holdCount = tool ? 0 : hn - cnt
+			if (inventory.holdCount <= 0) { inventory.holding = 0; inventory.holdCount = 0 }
 		}
 		holding = inventory.hotbar[inventory.hotbarSlot]
 		updateHUD = true
@@ -9116,7 +9373,7 @@ let textures = {
 			ctx.strokeRect(hov.x, hov.y, s, s)
 		}
 		if (fz) drawFurnaceExtras(g, fz)
-		else { // strzałka crafting -> wynik
+		else if (!curChest()) { // strzałka crafting -> wynik
 			const ax = g.cx + g.d * s + s * 0.1, my = g.cy + g.d * s / 2
 			ctx.fillStyle = "#555"
 			ctx.fillRect(ax, my - s * 0.07, s * 0.5, s * 0.14)
@@ -9162,12 +9419,13 @@ let textures = {
 		ctx.textAlign = "left"
 		ctx.fillStyle = "#222"
 		ctx.fillText(en ? "Inventory" : "Ekwipunek", g.gx, g.gy - 6)
-		ctx.fillText(fz ? (en ? "Furnace" : "Piec") : invTable ? (en ? "Crafting Table" : "Stół rzemieślniczy") : (en ? "Crafting" : "Wytwarzanie"), g.cx, g.cy - 6)
+		ctx.fillText(curChest() ? (en ? "Chest" : "Skrzynia") : fz ? (en ? "Furnace" : "Piec") : invTable ? (en ? "Crafting Table" : "Stół rzemieślniczy") : (en ? "Crafting" : "Wytwarzanie"), curChest() ? g.gx + 4.5 * s : g.cx, g.cy - 6)
 		drawCounts()
-		if (!survival && !invTable && !invFurnace) drawInvTabs()
+		if (!survival && !invTable && !invFurnace && !invChest) drawInvTabs()
 	}
 	function returnInvItems() { // przy zamknięciu ekwipunku siatka craftingu i kursor wracają do ekwipunku
 		invFurnace = null
+		invChest = null
 		if (!inventory.craft) return
 		let moved = false
 		for (let i = 0; i < 9; i++) {
@@ -9179,7 +9437,8 @@ let textures = {
 		if (survival && inventory.holding) {
 			const left = transfer(inventory.holding, inventory.holdCount || 1, ["hot", "main"])
 			inventory.holdCount = left
-			if (left <= 0) inventory.holding = 0
+			if (left > 0) { throwItem(inventory.holding, left, isTool(inventory.holding) ? left : 0); inventory.holdCount = 0 }
+			if (left <= 0 || inventory.holdCount <= 0) inventory.holding = 0
 			moved = true
 		}
 		if (moved) {
@@ -9268,7 +9527,7 @@ let textures = {
 		pigEgg: ["Jajo przywołujące świnię", "Pig Spawn Egg"], cowEgg: ["Jajo przywołujące krowę", "Cow Spawn Egg"], zombieEgg: ["Jajo przywołujące zombie", "Zombie Spawn Egg"],
 		craftingTable: ["Stół do craftingu", "Crafting Table"], stick: ["Patyk", "Stick"], coal: ["Węgiel", "Coal"], ironIngot: ["Sztabka żelaza", "Iron Ingot"],
 		goldIngot: ["Sztabka złota", "Gold Ingot"], diamond: ["Diament", "Diamond"], redstone: ["Czerwony kamień", "Redstone"], lapis: ["Lapis-lazuli", "Lapis Lazuli"],
-		emerald: ["Szmaragd", "Emerald"], netherQuartz: ["Kwarc Netheru", "Nether Quartz"], furnace: ["Piec", "Furnace"], furnaceOn: ["Piec", "Furnace"],
+		emerald: ["Szmaragd", "Emerald"], netherQuartz: ["Kwarc Netheru", "Nether Quartz"], furnace: ["Piec", "Furnace"], furnaceOn: ["Piec", "Furnace"], chest: ["Skrzynia", "Chest"],
 		tnt: ["TNT", "TNT"], gunpowder: ["Proch", "Gunpowder"], creeperEgg: ["Jajo przywołujące creepera", "Creeper Spawn Egg"],
 		sheepEgg: ["Jajo przywołujące owcę", "Sheep Spawn Egg"], chickenEgg: ["Jajo przywołujące kurczaka", "Chicken Spawn Egg"],
 		spiderEgg: ["Jajo przywołujące pająka", "Spider Spawn Egg"], skeletonEgg: ["Jajo przywołujące szkieleta", "Skeleton Spawn Egg"], pigmanEgg: ["Jajo przywołujące zombie pigmana", "Zombie Pigman Spawn Egg"], ghastEgg: ["Jajo przywołujące ghasta", "Ghast Spawn Egg"],
@@ -9352,7 +9611,7 @@ let textures = {
 		drawInvTooltip()
 	}
 	function clickInv(button, shift) {
-		if (!survival && !invTable && !invFurnace) {
+		if (!survival && !invTable && !invFurnace && !invChest) {
 			const t = invTabAt(mouseX, mouseY)
 			if (t) { if (t !== invTab) invScroll = 0; invTab = t; drawScreens.inventory(); return }
 		}
@@ -9574,6 +9833,8 @@ let textures = {
 					openTable()
 				} else if (e.button === 2 && hitBox.pos && !Key.shift && isFurnaceId(world.getBlock(hitBox.pos[0], hitBox.pos[1], hitBox.pos[2]) & 0xff)) {
 					openFurnace(hitBox.pos[0], hitBox.pos[1], hitBox.pos[2])
+				} else if (e.button === 2 && hitBox.pos && !Key.shift && (world.getBlock(hitBox.pos[0], hitBox.pos[1], hitBox.pos[2]) & 0xff) === blockIds.chest) {
+					openChest(hitBox.pos[0], hitBox.pos[1], hitBox.pos[2])
 				} else if (e.button === 2 && hitBox.pos && (toggleDoor(hitBox.pos[0], hitBox.pos[1], hitBox.pos[2]) || toggleTrapdoor(hitBox.pos[0], hitBox.pos[1], hitBox.pos[2]))) {
 					p.lastPlace = Date.now()
 				} else if (e.button === 2 && tryShear()) {
@@ -9679,6 +9940,7 @@ let textures = {
 				releasePointer()
 			}
 
+			if (k === "q") dropHeld(Key.control) // Q = jedna sztuka, Ctrl+Q = cały stos
 			if (k === ";") {
 				releasePointer()
 				freezeFrame = true
@@ -9697,6 +9959,7 @@ let textures = {
 			if (k === "e") {
 				play()
 			}
+			if (k === "q") dropHovered(Key.control)
 			if (k === "enter") {
 				drawScreens.inventory()
 			}
